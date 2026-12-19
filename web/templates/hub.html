@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('hub.page_title') }}{% endblock %}
+{% block description %}{{ t('hub.meta_description') }}{% endblock %}
+{% block og_title %}{{ t('hub.og_title') }}{% endblock %}
+{% block og_description %}{{ t('hub.og_description') }}{% endblock %}
+{% block canonical %}{{ site_url }}{{ site_path('/') }}{% endblock %}
+{% block og_url %}{{ site_url }}{{ site_path('/') }}{% endblock %}
+
+{% block head_extra %}
+{% for block in jsonld_blocks %}
+<script type="application/ld+json">{{ block|safe }}</script>
+{% endfor %}
+{% endblock %}
+
+{% block content %}
+<section class="hub-hero">
+  <h1>{{ t('hub.h1') }}</h1>
+  <p class="answer-capsule">
+    <strong>WizVerify</strong> {{ t('hub.hero_desc')|safe }}
+  </p>
+  <p class="hub-meta">{{ t('hub.hero_meta')|safe }}</p>
+</section>
+
+<section class="trust-strip" aria-label="{{ t('hub.trust_label') }}">
+  <div class="trust-strip-head">
+    <h2>{{ t('hub.trust_h2') }}</h2>
+    <p>{{ t('hub.trust_desc')|safe }}</p>
+  </div>
+
+  <div class="trust-cards">
+    <article class="trust-card">
+      <div class="trust-icon">📜</div>
+      <h3>{{ t('hub.trust_c1_title') }}</h3>
+      <p>{{ t('hub.trust_c1_desc')|safe }}</p>
+      <a href="{{ repo_url if repo_url else url('/source') }}"
+        {% if repo_url %}target="_blank" rel="noopener"{% endif %} class="trust-link">{{ t('hub.trust_c1_link') }}</a>
+    </article>
+
+    <article class="trust-card">
+      <div class="trust-icon">🔐</div>
+      <h3>{{ t('hub.trust_c2_title')|safe }}</h3>
+      <p>{{ t('hub.trust_c2_desc')|safe }}</p>
+      <a href="{{ (repo_url ~ '/blob/main/SECURITY.md') if repo_url else url('/source') }}"
+        {% if repo_url %}target="_blank" rel="noopener"{% endif %} class="trust-link">{{ t('hub.trust_c2_link') }}</a>
+    </article>
+
+    <article class="trust-card">
+      <div class="trust-icon">⚙️</div>
+      <h3>{{ t('hub.trust_c3_title') }}</h3>
+      <p>{{ t('hub.trust_c3_desc')|safe }}</p>
+      <a href="{{ repo_url if repo_url else url('/source') }}"
+        {% if repo_url %}target="_blank" rel="noopener"{% endif %} class="trust-link">{{ t('hub.trust_c3_link') }}</a>
+    </article>
+  </div>
+
+  <div class="trust-cta">
+    <a class="btn btn-github" href="{{ repo_url if repo_url else url('/source') }}"
+      {% if repo_url %}target="_blank" rel="noopener"{% endif %}>
+      <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
+      </svg>
+      <span>{{ t('hub.trust_github_btn') }}</span>
+    </a>
+    <span class="trust-license-pill">{{ t('hub.license_pill') }}</span>
+  </div>
+</section>
+
+<section class="protocol-grid">
+  <article class="protocol-card protocol-card-primary">
+    <div class="protocol-top">
+      <span class="protocol-kicker">Claude</span>
+      <span class="tier-badge tier-crypto">{{ t('hub.card_crypto_badge') }}</span>
+    </div>
+    <h2>{{ t('hub.claude_title') }}</h2>
+    <p>{{ t('hub.claude_desc') }}</p>
+    <a class="btn btn-primary protocol-action" href="{{ url('/claude') }}">{{ t('hub.claude_cta') }}</a>
+  </article>
+
+  <article class="protocol-card">
+    <div class="protocol-top">
+      <span class="protocol-kicker">OpenAI</span>
+      <span class="tier-badge tier-behavioral">{{ t('hub.card_behavioral_badge') }}</span>
+    </div>
+    <h2>{{ t('hub.openai_title') }}</h2>
+    <p>{{ t('hub.openai_desc') }}</p>
+    <a class="btn btn-ghost protocol-action" href="{{ url('/openai') }}">{{ t('hub.openai_cta') }}</a>
+  </article>
+
+  <article class="protocol-card">
+    <div class="protocol-top">
+      <span class="protocol-kicker">Gemini</span>
+      <span class="tier-badge tier-protocol">{{ t('hub.card_protocol_badge') }}</span>
+    </div>
+    <h2>{{ t('hub.gemini_title') }}</h2>
+    <p>{{ t('hub.gemini_desc') }}</p>
+    <a class="btn btn-ghost protocol-action" href="{{ url('/gemini') }}">{{ t('hub.gemini_cta') }}</a>
+  </article>
+</section>
+
+<section class="why-wizverify">
+  <h2>{{ t('hub.why_h2') }}</h2>
+  <div class="why-grid">
+    <div class="why-item">
+      <div class="why-num">01</div>
+      <h3>{{ t('hub.why_1_title') }}</h3>
+      <p>{{ t('hub.why_1_desc') }}</p>
+    </div>
+    <div class="why-item">
+      <div class="why-num">02</div>
+      <h3>{{ t('hub.why_2_title') }}</h3>
+      <p>{{ t('hub.why_2_desc') }}</p>
+    </div>
+    <div class="why-item">
+      <div class="why-num">03</div>
+      <h3>{{ t('hub.why_3_title') }}</h3>
+      <p>{{ t('hub.why_3_desc') }}</p>
+    </div>
+    <div class="why-item">
+      <div class="why-num">04</div>
+      <h3>{{ t('hub.why_4_title') }}</h3>
+      <p>{{ t('hub.why_4_desc')|safe }}</p>
+    </div>
+    <div class="why-item">
+      <div class="why-num">05</div>
+      <h3>{{ t('hub.why_5_title') }}</h3>
+      <p>{{ t('hub.why_5_desc') }}</p>
+    </div>
+    <div class="why-item">
+      <div class="why-num">06</div>
+      <h3>{{ t('hub.why_6_title') }}</h3>
+      <p>{{ t('hub.why_6_desc') }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="how-it-works">
+  <h2>{{ t('hub.how_h2') }}</h2>
+  <ol class="how-steps">
+    <li>
+      <span class="how-num">1</span>
+      <div>
+        <h3>{{ t('hub.how_1_title') }}</h3>
+        <p>{{ t('hub.how_1_desc')|safe }}</p>
+      </div>
+    </li>
+    <li>
+      <span class="how-num">2</span>
+      <div>
+        <h3>{{ t('hub.how_2_title') }}</h3>
+        <p>{{ t('hub.how_2_desc') }}</p>
+      </div>
+    </li>
+    <li>
+      <span class="how-num">3</span>
+      <div>
+        <h3>{{ t('hub.how_3_title') }}</h3>
+        <p>{{ t('hub.how_3_desc') }}</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section class="hub-note">
+  <h2>{{ t('hub.note_h2') }}</h2>
+  <p>{{ t('hub.note_body')|safe }}</p>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('source.page_title') }}{% endblock %}
+{% block description %}{{ t('source.meta_description') }}{% endblock %}
+{% block og_title %}{{ t('source.page_title') }}{% endblock %}
+{% block og_description %}{{ t('source.meta_description') }}{% endblock %}
+{% block canonical %}{{ site_url }}{{ site_path('/source') }}{% endblock %}
+{% block og_url %}{{ site_url }}{{ site_path('/source') }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>{{ t('source.h1') }}</h1>
+  <p class="hero-sub" style="max-width:760px;margin:0 auto 14px;">{{ t('source.intro') }}</p>
+</section>
+
+<section class="card">
+  <p>{{ t('source.offer') }}</p>
+  {% if repo_url %}
+  <p><strong>{{ t('source.repo_configured') }}</strong>
+    <a href="{{ repo_url }}" target="_blank" rel="noopener noreferrer">{{ repo_url }}</a>
+  </p>
+  {% else %}
+  <p class="muted">{{ t('source.repo_not_configured') }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ t('source.upstream_title') }}</h2>
+  <p>{{ t('source.upstream_desc') }}</p>
+  <p>
+    <a href="{{ upstream_repo_url }}" target="_blank" rel="noopener noreferrer">canarybyte/veridrop</a>
+    ·
+    <a href="{{ upstream_repo_url ~ '/blob/main/LICENSE' }}" target="_blank" rel="noopener noreferrer">AGPL-3.0-or-later</a>
+  </p>
+</section>
+
+<section class="card">
+  <h2>{{ t('source.license_title') }}</h2>
+  <p>{{ t('source.license_desc') }}</p>
+</section>
+{% endblock %}

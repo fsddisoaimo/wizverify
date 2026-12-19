@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('running.page_title') }}{% endblock %}
+
+{% block content %}
+<section class="card running-card" data-job-id="{{ job_id }}">
+  <div class="spinner" aria-hidden="true"></div>
+  <h2 id="status-headline">{{ t('running.running') }}</h2>
+  <p class="muted">
+    {{ t('running.target_model') }}: <code>{{ job.target_model }}</code> · {{ t('running.depth') }} <code>{{ job.mode }}</code><br/>
+    {{ t('running.relay') }}：<code>{{ job.base_url }}</code>
+  </p>
+  <p class="muted">{{ t('running.wait_hint') }}</p>
+  <p class="form-error" id="run-error" hidden{% if job.status == 'error' and job.error %} data-error="{{ job.error }}"{% endif %}></p>
+</section>
+
+<script>
+(function () {
+  const I18N = {
+    failed: {{ t('running.failed')|tojson }},
+    unknown: {{ t('running.unknown_error')|tojson }},
+    done: {{ t('running.done')|tojson }},
+    running: {{ t('running.running')|tojson }},
+    queued: {{ t('running.queued')|tojson }},
+    pollFailed: {{ t('running.poll_failed')|tojson }}
+  };
+  const id = {{ job_id|tojson }};
+  const statusBase = {{ base_url('/api/status/')|tojson }};
+  const headline = document.getElementById('status-headline');
+  const errBox = document.getElementById('run-error');
+  let tries = 0;
+
+  async function poll() {
+    tries++;
+    try {
+      const r = await fetch(statusBase + encodeURIComponent(id), {cache: 'no-store'});
+      if (r.status === 404) {
+        headline.textContent = I18N.failed;
+        errBox.hidden = false;
+        errBox.textContent = I18N.unknown;
+        return;
+      }
+      if (!r.ok) throw new Error('status ' + r.status);
+      const j = await r.json();
+      if (j.status === 'done') {
+        headline.textContent = I18N.done;
+        location.reload();
+        return;
+      }
+      if (j.status === 'error') {
+        headline.textContent = I18N.failed;
+        errBox.hidden = false;
+        errBox.textContent = j.error || I18N.unknown;
+        return;
+      }
+      if (j.status === 'running') {
+        headline.textContent = I18N.running;
+      } else {
+        headline.textContent = I18N.queued;
+      }
+    } catch (e) {
+      if (tries > 120) {
+        errBox.hidden = false;
+        errBox.textContent = I18N.pollFailed + e.message;
+        return;
+      }
+    }
+    setTimeout(poll, 2500);
+  }
+  poll();
+})();
+</script>
+{% endblock %}

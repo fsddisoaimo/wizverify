@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}{{ seo_title or t('result.page_title_fallback') }}{% endblock %}
+{% block description %}{{ seo_description or t('result.meta_description_fallback') }}{% endblock %}
+{% block og_title %}{{ seo_title or t('result.og_title_fallback') }}{% endblock %}
+{% block og_description %}{{ seo_og_description or seo_description or t('result.og_description_fallback') }}{% endblock %}
+{% block canonical %}{{ site_url }}/r/{{ job_id }}{% endblock %}
+{% block og_url %}{{ site_url }}/r/{{ job_id }}{% endblock %}
+{% block og_image %}
+  <meta property="og:image" content="{{ site_url }}/r/{{ job_id }}.jpg" />
+  <meta property="og:image:width" content="1400" />
+  <meta property="og:image:height" content="1000" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:alt" content="{{ seo_og_description or t('result.og_image_alt') }}" />
+  <meta name="twitter:image" content="{{ site_url }}/r/{{ job_id }}.jpg" />
+{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="{{ t('result.breadcrumb_aria') }}">
+  <a href="{{ url('/') }}">{{ t('result.breadcrumb_home') }}</a>
+  <span class="breadcrumb-sep">›</span>
+  <a href="{{ url('/leaderboard') }}">{{ t('result.breadcrumb_leaderboard') }}</a>
+  {% if breadcrumb_domain %}
+    <span class="breadcrumb-sep">›</span>
+    <a href="{{ url('/leaderboard/' ~ breadcrumb_domain) }}">{{ breadcrumb_domain }}</a>
+  {% endif %}
+  <span class="breadcrumb-sep">›</span>
+  <span class="breadcrumb-current">{% if report.target_model %}{{ report.target_model }}{% else %}{{ t('result.report_fallback', id=job_id) }}{% endif %}</span>
+</nav>
+
+{% set perf = report.performance or {} %}
+{% set usage = perf.usage or {} %}
+{% set score = report.total_score or 0 %}
+{% set verdict = report.verdict or 'failed' %}
+{% set protocol = report.protocol or 'anthropic' %}
+{% if verdict == 'passed' and score >= 95 and protocol == 'anthropic' %}
+  {% set caption = t('result.caption.complete') %}{% set verdict_class = 'ok' %}
+{% elif verdict == 'passed' and score >= 85 %}
+  {% set caption = t('result.caption.protocol_good') if protocol in ['openai', 'gemini'] else t('result.caption.excellent') %}
+  {% set verdict_class = 'ok' %}
+{% elif verdict == 'passed' %}
+  {% set caption = t('result.caption.passed_basic') if protocol in ['openai', 'gemini'] else t('result.caption.passed') %}
+  {% set verdict_class = 'ok-dim' %}
+{% elif verdict == 'marginal' %}
+  {% set caption = t('result.caption.at_risk') if protocol in ['openai', 'gemini'] else t('result.caption.marginal') %}
+  {% set verdict_class = 'warn' %}
+{% else %}
+  {% set caption = t('result.caption.failed') %}{% set verdict_class = 'fail' %}
+{% endif %}
+
+<section class="result-head">
+  <div>
+    <h1>{{ t('result.h1') }}</h1>
+    <p class="muted">
+      {{ t('result.model_label') }}: <code>{{ report.target_model }}</code> ·
+      {{ t('result.mode_label') }} <code>{{ report.mode }}</code> ·
+      {{ t('result.relay_label') }} <code>{{ report.base_url }}</code>
+    </p>
+  </div>
+  <div class="result-actions">
+    <a class="btn btn-ghost" href="{{ url('/r/' ~ job_id) }}.jpg" download="wizverify-{{ job_id }}.jpg">
+      {{ t('result.download_jpg') }}
+    </a>
+    <button class="btn btn-ghost" id="share-btn" type="button">{{ t('result.share') }}</button>
+  </div>
+</section>
+
+{% if report.run_error %}
+<section class="card alert-card">
+  <strong>{{ t('result.run_error_lead') }}</strong>
+  {{ report.run_error }}
+</section>
+{% endif %}
+
+{% if tier_title or tier_message %}
+<section class="card alert-card tier-card">
+  <strong>{{ tier_title or report.tier_title or report.tier }}:</strong>
+  {{ tier_message or report.tier_message }}
+</section>
+{% endif %}
+
+<section class="result-card">
+  <div class="result-left">
+    <div class="score-ring score-{{ verdict_class }}">
+      <div class="score-inner">
+        <div class="score-num">{{ '%.0f' | format(score) }}%</div>
+        <div class="score-caption">{{ caption }}</div>
+      </div>
+    </div>
+    <p class="muted small attribution">{{ t('result.attribution', host=site_host) }}</p>
+  </div>
+
+  <div class="result-right">
+    <ul class="check-list">
+      {% for row in rows %}
+      <li class="check-row check-{{ row.css }}">
+        <span class="check-icon">
+          {% if row.css == 'ok' %}
+          <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#10b981"/><path d="M7 12.5l3.2 3.2L17 9" stroke="white" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          {% elif row.css == 'warn' %}
+          <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#f59e0b"/><path d="M12 7v6M12 16.5v.5" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg>
+          {% elif row.css == 'fail' %}
+          <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#ef4444"/><path d="M8 8l8 8M16 8l-8 8" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg>
+          {% else %}
+          <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="none" stroke="#9ca3af" stroke-width="2"/></svg>
+          {% endif %}
+        </span>
+        <span class="check-label">{{ row.label }}</span>
+        <span class="check-status">{{ row.label_short }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{% if report_notes %}
+<section class="card notes-card">
+  <h2>{{ t('result.notes_h2') }}</h2>
+  {% for note in report_notes %}
+  <div class="note-item">
+    <strong>{{ note.title }}</strong>
+    <p>{{ note.body }}</p>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="metrics-row metrics-row-5">
+  <div class="metric{% if perf.ttft_ms and perf.ttft_ms > 2000 %} metric-warn{% endif %}">
+    <div class="metric-label">{{ t('result.metrics.ttft') }}</div>
+    <div class="metric-value" title="{{ t('result.metrics.ttft_title') }}">
+      {% if perf.ttft_ms is not none %}{{ '{:,}'.format(perf.ttft_ms) }}ms{% else %}—{% endif %}
+    </div>
+  </div>
+  <div class="metric{% if (perf.total_latency_ms or 0) > 30000 %} metric-warn{% endif %}">
+    <div class="metric-label">{{ t('result.metrics.total_time') }}</div>
+    <div class="metric-value" title="{{ t('result.metrics.total_time_title') }}">
+      {{ '{:,}'.format(perf.total_latency_ms or 0) }}ms
+    </div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">{{ t('result.metrics.throughput') }}</div>
+    <div class="metric-value">
+      {% set out_t = (usage.output_tokens or 0) %}
+      {% set lat = (perf.total_latency_ms or 0) %}
+      {% if out_t and lat %}
+        {{ '%.1f' | format(out_t * 1000.0 / lat) }}
+      {% else %}—{% endif %}
+    </div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">{{ t('result.metrics.input_tokens') }}</div>
+    <div class="metric-value">{{ '{:,}'.format(usage.input_tokens or 0) }}</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">{{ t('result.metrics.output_tokens') }}</div>
+    <div class="metric-value">{{ '{:,}'.format(usage.output_tokens or 0) }}</div>
+  </div>
+</section>
+
+{% if protocol == 'anthropic' and report.detected_non_anthropic_brands %}
+<section class="card alert-card">
+  <strong>{{ t('result.brands_alert') }}</strong>
+  {{ report.detected_non_anthropic_brands | join(', ') }}
+</section>
+{% endif %}
+
+<section class="card details-card">
+  <details>
+    <summary>{{ detail_summary }}</summary>
+    <dl class="def-list">
+      {% for item in detail_items %}
+      <dt>{{ item.label }}</dt>
+      <dd>{{ item.desc|safe }}</dd>
+      {% endfor %}
+    </dl>
+  </details>
+</section>
+
+<script>
+document.getElementById('share-btn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    const btn = document.getElementById('share-btn');
+    const orig = btn.textContent;
+    btn.textContent = {{ t('result.share_copied')|tojson }};
+    setTimeout(() => btn.textContent = orig, 1500);
+  } catch (e) {}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('claude.page_title') }}{% endblock %}
+{% block description %}{{ t('claude.meta_description') }}{% endblock %}
+{% block og_title %}{{ t('claude.og_title') }}{% endblock %}
+{% block og_description %}{{ t('claude.og_description') }}{% endblock %}
+{% block canonical %}{{ site_url }}{{ site_path('/claude') }}{% endblock %}
+{% block og_url %}{{ site_url }}{{ site_path('/claude') }}{% endblock %}
+
+{% block head_extra %}
+{% for block in jsonld_blocks %}
+<script type="application/ld+json">{{ block|safe }}</script>
+{% endfor %}
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <h1>{{ t('claude.h1') }}</h1>
+  <p class="hero-sub answer-capsule" style="text-align:center;max-width:760px;margin:0 auto 14px;">
+    {{ t('claude.hero_desc')|safe }}
+  </p>
+</section>
+
+<section class="card form-card">
+  <form id="detect-form" data-endpoint="{{ base_url('/api/detect/claude') }}" autocomplete="off">
+    <div class="field">
+      <label for="base_url">{{ t('claude.form.base_label') }}</label>
+      <input type="url" id="base_url" name="base_url" required
+             placeholder="{{ t('claude.form.base_placeholder') }}" />
+      <p class="hint">{{ t('claude.form.base_hint')|safe }}</p>
+    </div>
+
+    <div class="field">
+      <label for="api_key">{{ t('claude.form.key_label') }}</label>
+      <input type="password" id="api_key" name="api_key" required
+             placeholder="{{ t('claude.form.key_placeholder') }}" minlength="8" maxlength="512" />
+      <p class="hint">{{ t('claude.form.key_hint') }}</p>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="model">{{ t('claude.form.model_label') }}</label>
+        <div class="combo">
+          <input type="text" id="model" name="model" required
+                 value="claude-haiku-4-5-20251001" autocomplete="off"
+                 placeholder="claude-haiku-4-5-20251001"
+                 maxlength="200" />
+          <ul class="combo-list" id="model-list" hidden>
+            {% for m in models %}
+            <li class="combo-item" data-value="{{ m.id }}">{{ m.label }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <p class="hint">{{ t('claude.form.model_hint')|safe }}</p>
+      </div>
+      <div class="field">
+        <label for="mode">{{ t('claude.form.mode_label') }}</label>
+        <select id="mode" name="mode">
+          <option value="quick">{{ t('claude.form.mode_quick') }}</option>
+          <option value="standard">{{ t('claude.form.mode_standard') }}</option>
+          <option value="full" selected>{{ t('claude.form.mode_full') }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-checkbox">
+      <input type="checkbox" id="include_long_context" name="include_long_context" value="true" />
+      <label for="include_long_context">
+        <strong>{{ t('claude.form.lc_title') }}</strong>
+        <span class="checkbox-hint">{{ t('claude.form.lc_hint')|safe }}</span>
+      </label>
+    </div>
+
+    <div class="field-checkbox">
+      <input type="checkbox" id="include_long_context_extreme" name="include_long_context_extreme" value="true" />
+      <label for="include_long_context_extreme">
+        <strong>{{ t('claude.form.lce_title') }}</strong>
+        <span class="checkbox-hint">{{ t('claude.form.lce_hint')|safe }}</span>
+      </label>
+    </div>
+
+    <button type="submit" id="submit-btn" class="btn btn-primary">
+      {{ t('claude.form.submit') }}
+    </button>
+    <p class="form-error" id="form-error" hidden></p>
+  </form>
+</section>
+
+<section class="features">
+  <div class="feature">
+    <h3>{{ t('claude.features.f1_title') }}</h3>
+    <p>{{ t('claude.features.f1_desc')|safe }}</p>
+  </div>
+  <div class="feature">
+    <h3>{{ t('claude.features.f2_title') }}</h3>
+    <p>{{ t('claude.features.f2_desc')|safe }}</p>
+  </div>
+  <div class="feature">
+    <h3>{{ t('claude.features.f3_title') }}</h3>
+    <p>{{ t('claude.features.f3_desc') }}</p>
+  </div>
+</section>
+
+<section class="faq" id="faq" data-mode="layperson">
+  <div class="faq-header">
+    <h2>{{ t('claude.faq_h2') }}</h2>
+    <div class="faq-mode-toggle" role="tablist" aria-label="{{ t('claude.faq_mode_aria') }}">
+      <button type="button" role="tab" aria-selected="true"
+        class="faq-mode-btn faq-mode-active" data-mode="layperson">
+        {{ t('claude.faq_mode_layperson') }}
+      </button>
+      <button type="button" role="tab" aria-selected="false"
+        class="faq-mode-btn" data-mode="developer">
+        {{ t('claude.faq_mode_developer') }}
+      </button>
+    </div>
+  </div>
+
+  <details class="faq-item" open>
+    <summary>{{ t('claude.faq.q1') }}</summary>
+    <div class="faq-body">
+      <p data-mode="layperson">{{ t('claude.faq.a1_plain')|safe }}</p>
+      <p data-mode="developer">{{ t('claude.faq.a1_dev')|safe }}</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>{{ t('claude.faq.q2') }}</summary>
+    <div class="faq-body">
+      <p data-mode="layperson">{{ t('claude.faq.a2_plain')|safe }}</p>
+      <p data-mode="developer">{{ t('claude.faq.a2_dev')|safe }}</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>{{ t('claude.faq.q3') }}</summary>
+    <div class="faq-body">
+      <p data-mode="layperson">{{ t('claude.faq.a3_plain')|safe }}</p>
+      <p data-mode="developer">{{ t('claude.faq.a3_dev')|safe }}</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>{{ t('claude.faq.q4') }}</summary>
+    <div class="faq-body">
+      <p data-mode="layperson">{{ t('claude.faq.a4_plain')|safe }}</p>
+      <p data-mode="developer">{{ t('claude.faq.a4_dev')|safe }}</p>
+    </div>
+  </details>
+
+  <p class="faq-more">{{ t('claude.faq_more')|safe }}</p>
+</section>
+
+{# app.js loaded globally by base.html #}
+{% endblock %}

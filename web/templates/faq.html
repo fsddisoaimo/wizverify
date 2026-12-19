@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('faq_page.page_title') }}{% endblock %}
+{% block description %}{{ t('faq_page.meta_description', count=total_count) }}{% endblock %}
+{% block og_title %}{{ t('faq_page.og_title') }}{% endblock %}
+{% block og_description %}{{ t('faq_page.og_description', count=total_count) }}{% endblock %}
+{% block canonical %}{{ site_url }}{{ site_path('/faq') }}{% endblock %}
+{% block og_url %}{{ site_url }}{{ site_path('/faq') }}{% endblock %}
+
+{% block head_extra %}
+<script type="application/ld+json">{{ jsonld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+
+<section class="faq-hero">
+  <h1>{{ t('faq_page.h1') }}</h1>
+  <p class="faq-hero-sub">
+    {{ t('faq_page.hero_sub', count=total_count)|safe }}
+  </p>
+</section>
+
+<div class="faq-layout">
+  <aside class="faq-toc">
+    <div class="faq-toc-title">{{ t('faq_page.toc_title') }}</div>
+    <ul class="faq-toc-list">
+      {% for cat in categories %}
+      <li><a href="#{{ cat.id }}">{{ cat.title }}</a> <span class="faq-toc-count">{{ cat.entries|length }}</span></li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <main class="faq-main">
+    {% for cat in categories %}
+    <section class="faq-category" id="{{ cat.id }}">
+      <h2>{{ cat.title }}</h2>
+      <p class="faq-category-intro">{{ cat.intro }}</p>
+
+      <div class="faq-entries">
+        {% for entry in cat.entries %}
+        <details class="faq-entry" id="{{ cat.id }}-{{ entry.id }}">
+          <summary class="faq-q">
+            {{ entry.q }}
+            <a class="faq-permalink" href="#{{ cat.id }}-{{ entry.id }}" aria-label="{{ t('faq_page.permalink_aria') }}">#</a>
+          </summary>
+          {# entry.a comes from our own locale JSON (trusted, no user input). #}
+          <div class="faq-a">{{ entry.a | safe }}</div>
+        </details>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+
+    <section class="faq-no-answer">
+      <h2>{{ t('faq_page.no_answer_h2') }}</h2>
+      <p>{{ t('faq_page.no_answer_body')|safe }}</p>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  function openTarget() {
+    const hash = location.hash.slice(1);
+    if (!hash) return;
+    const el = document.getElementById(hash);
+    if (el && el.tagName === 'DETAILS') {
+      el.open = true;
+      setTimeout(() => el.scrollIntoView({behavior: 'smooth', block: 'start'}), 50);
+    }
+  }
+  openTarget();
+  window.addEventListener('hashchange', openTarget);
+})();
+</script>
+{% endblock %}

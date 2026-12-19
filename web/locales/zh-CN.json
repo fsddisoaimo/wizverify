@@ -1,0 +1,1128 @@
+{
+  "brand": {
+    "name": "WizVerify",
+    "tagline": "WizVerify · AI API 中转站真伪检测工具",
+    "desc": "协议字段 + 加密签名 + 长上下文 Needle-in-a-Haystack 三层验证。代码完全开源，API Key 永不落盘。"
+  },
+  "meta": {
+    "title_default": "WizVerify · AI API 中转站真伪检测与安全审计工具",
+    "description_default": "免费在线检测 AI API 中转站质量。Claude 支持 thinking signature 加密级验证，OpenAI / Gemini 支持协议级与行为级检测；API Key 永不落盘。",
+    "keywords": "AI API 中转站检测, Claude API 中转站, OpenAI 中转站检测, Gemini 中转站检测, API 中转站真伪, Claude thinking signature, API relay verification, WizVerify",
+    "og_title_default": "WizVerify · AI API 中转站真伪检测工具",
+    "og_description_default": "Claude 加密级验证 + OpenAI / Gemini 协议级检测。免费、无需注册、API Key 不落盘。"
+  },
+  "nav": {
+    "menu_open": "打开菜单",
+    "menu_close": "关闭菜单",
+    "home": "首页",
+    "leaderboard": "红黑榜",
+    "faq": "常见问题",
+    "github_aria": "查看 GitHub 源码",
+    "github_title": "GitHub 源码 · AGPL-3.0 开源"
+  },
+  "lang": {
+    "label": "语言",
+    "switcher_aria": "切换语言"
+  },
+  "footer": {
+    "project": "项目",
+    "tools": "工具",
+    "resources": "资源",
+    "github": "GitHub 源码",
+    "license": "License (AGPL-3.0)",
+    "security": "安全策略",
+    "contributing": "贡献指南",
+    "claude": "Claude 检测",
+    "openai": "OpenAI 检测",
+    "gemini": "Gemini 检测",
+    "leaderboard": "中转站排行榜",
+    "faq": "常见问题",
+    "history": "检测历史排行",
+    "copyright": "© WizVerify · 独立测评 · 字段级穿透 · AGPL-3.0 开源 · 代码可逐行审计",
+    "upstream": "基于 canarybyte/veridrop 修改"
+  },
+  "common": {
+    "site_generated": "由 {host} 生成",
+    "back_home": "返回首页",
+    "start_test": "开始检测"
+  },
+  "protocol": {
+    "anthropic": "Claude",
+    "openai": "OpenAI",
+    "gemini": "Gemini"
+  },
+  "status": {
+    "pass": "通过",
+    "disabled": "未启用",
+    "unknown": "无法判断",
+    "skip": "跳过",
+    "error": "异常",
+    "warn": "警告",
+    "fail": "未通过"
+  },
+  "verdict": {
+    "passed": "通过",
+    "marginal": "存在风险",
+    "failed": "未达标"
+  },
+  "tier": {
+    "anthropic": {
+      "title": "加密级验证",
+      "message": "Claude thinking signature 来自 Anthropic 服务端签名。通过该项时，它是当前检测集中最高可信度的真伪信号。"
+    },
+    "openai": {
+      "title": "行为/协议级验证",
+      "message": "本检测无法可靠区分高配模型真品与低配模型伪装。我们检测的是中转站接口是否符合 OpenAI Chat Completions 协议规范、能力是否完整、usage 字段是否符合官方响应形状。它不提供加密级真伪证明。"
+    },
+    "gemini": {
+      "title": "协议级验证",
+      "message": "本检测通过 OpenAI 兼容协议 (POST /chat/completions) 探测 Gemini 中转站，验证响应字段、tool 调用、结构化输出、流式一致性和 usage 字段是否符合 OpenAI 规范。它不提供加密级模型真伪证明。"
+    }
+  },
+  "errors": {
+    "base_url_scheme": "base_url 必须以 http:// 或 https:// 开头",
+    "api_key_invalid": "API Key 格式看起来无效",
+    "model_invalid": "模型名称长度必须为 1–200 个字符",
+    "mode_invalid": "检测模式无效",
+    "protocol_unsupported": "不支持的协议",
+    "rate_limited": "提交过于频繁，请在 {wait} 秒后再试",
+    "queue_full": "当前检测队列已满，请稍后再试",
+    "job_not_found": "检测任务不存在",
+    "result_not_ready": "检测结果尚未就绪",
+    "invalid_domain": "域名无效",
+    "no_reports_for_domain": "该域名暂无检测报告",
+    "wishlist_protocol": "不支持的协议",
+    "wishlist_email": "邮箱格式看起来无效",
+    "wishlist_rate": "提交过于频繁，请稍后再试",
+    "probe_invalid_url": "base_url 必须以 http(s):// 开头",
+    "probe_invalid_key": "API Key 格式看起来无效",
+    "probe_rate_limited": "探测过于频繁，请在 {wait} 秒后再试",
+    "ssrf_blocked_host": "该地址指向本地、内网或云元数据主机，已禁止访问",
+    "ssrf_blocked_ip": "该地址解析到本地、内网、链路本地或保留 IP，已禁止访问",
+    "ssrf_invalid_url": "接口地址格式无效，请检查后重试",
+    "ssrf_invalid_scheme": "只允许 http:// 或 https:// 地址",
+    "ssrf_dns_failed": "无法解析该域名，请检查地址是否正确",
+    "model_not_alive": "模型 {model} 在该中转站实际不可用。中转站把它列在 /v1/models 里，但真实请求被上游拒绝。",
+    "model_wrong_protocol_gemini": "这是 Gemini 模型，请在 /gemini 页面提交检测。",
+    "model_wrong_protocol_openai": "这是 OpenAI 模型，请在 /openai 页面提交检测。",
+    "server_error": "服务器内部错误",
+    "interrupted": "任务因服务重启而中断，请重新提交检测。",
+    "queue_timeout": "任务排队超时，请稍后重试。",
+    "report_too_large": "检测报告体积超过限制，已放弃保存。",
+    "body_too_large": "请求内容过大。",
+    "not_found": "页面不存在。",
+    "method_not_allowed": "请求方法不被允许。",
+    "invalid_request": "请求参数无效。"
+  },
+  "js": {
+    "nav_open": "打开菜单",
+    "nav_close": "关闭菜单",
+    "probe_checking": "🔄 正在识别中转站可用模型...",
+    "probe_failed_note": "⚪ 探测失败，但不影响检测继续 — 你填的模型会被直接尝试",
+    "probe_rate_limited": "探测过于频繁，稍后再试",
+    "probe_still_submit": "检测仍可正常提交",
+    "probe_auth_failed": "鉴权失败",
+    "probe_failed": "探测失败",
+    "probe_no_effect": "不影响检测继续",
+    "probe_no_endpoint": "该中转站不暴露 /v1/models",
+    "probe_can_continue": "检测可正常进行",
+    "probe_none_headline": "🟡 该中转站没有任何 {proto} 模型",
+    "probe_none_detail": "已识别 {total} 个模型，但都不属于本检测协议。",
+    "probe_handoff": "改用 {proto} 协议 ({count} 个可用)",
+    "probe_no_protocol_models": "该中转站没有 {proto} 模型",
+    "probe_some_headline": "🟢 已识别 {total} 个模型，其中 {count} 个可用于本检测",
+    "probe_some_more": " 等共 {count} 个",
+    "probe_handoff_loaded": "🔄 已从 {from} 页面带入凭据，正在重新探测...",
+    "submit_checking": "正在确认模型可用…",
+    "submit_start": "开始检测",
+    "submit_failed": "提交失败",
+    "request_failed": "请求失败",
+    "model_dead_title": "该模型在中转站实际不可用",
+    "model_dead_default": "该模型",
+    "model_dead_reason": "上游拒绝",
+    "swap_retry": "换成 {model} 重试",
+    "force_submit": "我知道，强制提交",
+    "force_submit_title": "preflight 偶尔会误判（例如 max_tokens 太小被代理拒）。强制提交后，如果模型真挂了，检测会以错误结果呈现。",
+    "copied": "已复制!"
+  },
+  "source": {
+    "page_title": "源码获取 · WizVerify",
+    "meta_description": "根据 AGPL-3.0-or-later 许可，获取 WizVerify 对应版本的完整源代码。",
+    "h1": "获取 WizVerify 源代码",
+    "intro": "WizVerify 以 AGPL-3.0-or-later 许可发布。根据 AGPL 第 13 条，通过网络与本服务交互的用户有权获取对应版本的完整源代码。",
+    "offer": "本部署的完整源代码已随服务一同提供。管理员可通过 WIZVERIFY_REPO_URL 环境变量配置公开仓库地址；配置后，页面顶部和页脚的源码链接会直接指向该仓库。",
+    "repo_configured": "当前部署的源码仓库：",
+    "repo_not_configured": "当前部署尚未配置公开仓库地址。如需源码，请联系本服务运营者，或参考下方上游项目与许可条款。",
+    "upstream_title": "上游项目与版权声明",
+    "upstream_desc": "WizVerify 基于 canarybyte/veridrop 修改而来，遵循同一 AGPL-3.0-or-later 许可。原项目的版权、许可与贡献记录均予保留。",
+    "license_title": "许可证",
+    "license_desc": "本项目的完整许可条款见仓库根目录 LICENSE 文件（GNU Affero General Public License v3.0 或更高版本）。"
+  },
+  "hub": {
+    "page_title": "AI API 中转站真假检测 - 验证 Claude / GPT / Gemini 是不是真的 | WizVerify",
+    "meta_description": "WizVerify 是免费的 AI API 中转站检测工具：1 分钟告诉你买的 Claude / GPT / Gemini 是真透传还是被偷换。Claude 用服务端加密签名（中转站无法伪造）做验证，OpenAI / Gemini 测协议合规。无需注册、API key 不留存、代码开源。",
+    "og_title": "AI API 中转站真假检测 · 1 分钟看穿 Claude / GPT / Gemini 是不是真的",
+    "og_description": "免费检测中转站是真透传还是偷换便宜模型。Claude 加密签名 + 多协议覆盖 + 报告可分享。",
+    "h1": "AI API 中转站真假检测",
+    "hero_desc": "是免费的 AI API 中转站检测工具：用 Claude 服务端加密签名（中转站无法伪造）+ 多维行为指纹，<strong>1 分钟</strong>告诉你买的 Claude / GPT / Gemini 是真透传，还是被中转站偷偷换成了别的便宜模型。无需注册、API key 不留存、代码开源。",
+    "hero_meta": "已检测 <strong>3 个</strong>协议 · <strong>12 项</strong>独立维度 · <strong>30-75 秒</strong>出报告 · 报告 URL 可分享",
+    "trust_label": "开源与信任",
+    "trust_h2": "🔓 100% 开源 · 评分算法可逐行审计",
+    "trust_desc": "WizVerify 的本质是「<strong>把 API key 交给我们检测中转站</strong>」— 这件事的基础是<strong>信任</strong>。所以我们把所有评分逻辑、key 处理代码全部公开，任何人可以审计。这是闭源工具永远做不到的承诺。",
+    "trust_c1_title": "评分算法公开",
+    "trust_c1_desc": "12 项 detector 怎么打分、贝叶斯排名公式、tokenizer 校准 — 全部开源，无黑盒。",
+    "trust_c1_link": "查看检测器源码 →",
+    "trust_c2_title": "API key 不落盘<br><em>可代码证明</em>",
+    "trust_c2_desc": "安全策略列出每条 key 处理承诺，每条都对应代码位置 — 你可以 <code>grep</code> 验证。不是“我们说不偷”，是“代码不让写盘”。",
+    "trust_c2_link": "查看安全策略 →",
+    "trust_c3_title": "支持完全自托管",
+    "trust_c3_desc": "不放心 SaaS？<code>git clone</code> 到自己机器运行，API key 永远不离开你的网络。AGPL-3.0 许可证保证 fork 出去的修改也必须开源。",
+    "trust_c3_link": "查看源码获取方式 →",
+    "trust_github_btn": "在 GitHub 查看源码",
+    "license_pill": "License · AGPL-3.0",
+    "card_crypto_badge": "加密级验证",
+    "card_behavioral_badge": "行为/协议级",
+    "card_protocol_badge": "协议级",
+    "claude_title": "Claude API 中转站检测",
+    "claude_desc": "12 项检测，核心是 thinking signature 加密签名 — 这是 Anthropic 服务端真实加密产物（500-2000 字符），中转站理论上无法伪造；Token 用量检查会额外识别 usage 虚报风险。",
+    "claude_cta": "检测 Claude 中转站 →",
+    "openai_title": "OpenAI 中转站检测",
+    "openai_desc": "8 项检测覆盖 Chat Completions 协议合规、function calling、structured output、流式一致性。能识别中转站把 GPT 请求偷偷转给 Claude / Gemini 后端的「换芯」行为。",
+    "openai_cta": "检测 OpenAI 中转站 →",
+    "gemini_title": "Gemini 中转站检测",
+    "gemini_desc": "7 项检测覆盖 Gemini OpenAI 兼容协议、function calling、structured output、流式一致性和 usage 字段。适配 Gemini 3 thinking-by-default 模型的特殊处理。",
+    "gemini_cta": "检测 Gemini 中转站 →",
+    "why_h2": "为什么选 WizVerify",
+    "why_1_title": "加密级真伪验证",
+    "why_1_desc": "利用 Claude 的 thinking signature — Anthropic 服务端加密签名，长 500-2000 字符，中转站理论上无法伪造。一测就知道是不是真 Claude。",
+    "why_2_title": "三协议一站测，选错自动跳转",
+    "why_2_desc": "Claude / OpenAI / Gemini 都覆盖。你在 Claude 页填了一个 GPT key？WizVerify 一秒识别，一键跳到 OpenAI 页继续 — 不用重新粘贴。",
+    "why_3_title": "提交前 0.5 秒预体检",
+    "why_3_desc": "中转站宣称「支持 50 个模型」但其中一半实际下架？WizVerify 提交前 0.5 秒先帮你试一下，直接告诉你哪些可用 — 免得你白等半分钟拿到全 0 分报告。",
+    "why_4_title": "报告可分享（HTML + JPG）",
+    "why_4_desc": "每份检测自动生成 <code>/r/{id}</code> 链接和 JPG 卡片，可以直接发到群聊、论坛或社交平台。让朋友避坑只需一张图。",
+    "why_5_title": "完全开源 · 不存「偷 key」可能",
+    "why_5_desc": "API key 只在内存里跑完即丢，不写日志、不写磁盘。代码全开源，你可以审计服务端，或者直接 clone 部署到自己机器上 — 比闭源「黑盒检测」工具透明得多。",
+    "why_6_title": "字段级证据 · 看见中转站具体动了哪里",
+    "why_6_desc": "WizVerify 不只给一个「75 分」总分 — 每项扣分都附具体证据：usage 字段缺了哪些键、stream 漏了哪个事件、tool_use ID 是不是规范前缀、签名长度异常多少。一眼看出中转站在哪个环节动了手脚，不是黑盒一个数字。",
+    "how_h2": "怎么用？三步 60 秒",
+    "how_1_title": "填中转站地址 + API key",
+    "how_1_desc": "选要测的协议页（<a href='/claude'>Claude</a> / <a href='/openai'>OpenAI</a> / <a href='/gemini'>Gemini</a>），粘贴 base_url 和 key，模型下拉自动列出该 key 在该中转站可用的模型。",
+    "how_2_title": "点「开始检测」，等 30-70 秒",
+    "how_2_desc": "WizVerify 并发跑 7-12 项检测，实时显示进度。期间消耗的 token 由你的 key 支付（Haiku 约 $0.012，GPT-4o-mini 约 $0.005）。",
+    "how_3_title": "看报告，重点看红黄项",
+    "how_3_desc": "总分 ≥85 优秀（绿）/ 70-84 通过（浅绿）/ 50-69 存在风险（黄）/ <50 未达标（红）。Claude 重点看 thinking signature 是否 100 分；OpenAI 看 usage 字段有没有 Claude / Gemini 残留。",
+    "note_h2": "不同协议的 100 分含义不同",
+    "note_body": "Claude 的 100 分包含<strong>加密级</strong> thinking signature 验证（Anthropic 服务端签名，中转站不可伪造）；OpenAI / Gemini 因为没有同等级的服务端签名机制，验证强度只到<strong>行为级 / 协议级</strong>。每份报告页顶部都会明确标注本次检测属于哪一级，避免把协议兼容性误读成加密级真伪证明。完整说明见 <a href='/faq'>常见问题</a>。"
+  },
+  "claude": {
+    "page_title": "Claude API 中转站真假检测 · thinking 签名加密验证 | WizVerify",
+    "meta_description": "免费检测 Claude API 中转站是不是真原生 — 利用 Anthropic 服务端 thinking signature（中转站无法伪造）+ 10 项辅助检测，并检查 Token 用量是否虚报。无需注册，API key 不留存，代码开源。",
+    "og_title": "Claude API 中转站真假检测 · 1 分钟识破 Kiro / Amazon Q 等替身",
+    "og_description": "加密级 thinking signature 验证 + 10 项辅助检测 + Token 用量虚报识别。免费、不留 key、可分享 JPG 报告。",
+    "h1": "这家 Claude API 中转站，是真原生吗？",
+    "hero_desc": "<strong>WizVerify</strong> 用 Claude <strong>thinking signature 加密级验证</strong>（Anthropic 服务端签名，中转站不可伪造）+ 10 项辅助检测，<strong>1 分钟</strong>识别中转站是真原生透传，还是用 Kiro / Amazon Q / Bedrock 等替身伪装。免费、API key 不留存、代码开源。",
+    "form": {
+      "base_label": "中转站接口地址",
+      "base_placeholder": "https://api.example.com",
+      "base_hint": "中转站根 URL，WizVerify 将向其 <code>/v1/messages</code> 发送测试请求。",
+      "key_label": "API 密钥",
+      "key_placeholder": "sk-...",
+      "key_hint": "全程 HTTPS 传输，仅用于本次检测，不写日志、不持久化、检测完即丢弃。",
+      "model_label": "目标模型",
+      "model_hint": "点击/聚焦可见预设模型；若中转站用 <code>claude-opus-4-7-thinking</code> 等自定义名，直接输入即可。",
+      "mode_label": "检测深度",
+      "mode_quick": "快速 (~15 秒，5 项核心)",
+      "mode_standard": "标准 (~45 秒，9 项)",
+      "mode_full": "完整 (~75 秒，全 11 项，推荐)",
+      "lc_title": "深度检测：长上下文真实性",
+      "lc_hint": "额外发 32k → 100k → 200k tokens 探针验证中转站是否真实兑现宣传的 context window（识别截断 / 路由到小窗口模型）。失败立即停。<strong>额外成本约 $0.05–$1.00，由你的 API key 支付。</strong>",
+      "lce_title": "极限检测：模型完整 context",
+      "lce_hint": "按模型上限等比探测（Sonnet 4.6 / Opus 4.6 / Opus 4.7 都是 1M，会测到 950k）。能发现「宣传 1M 实际只给 200k」这类高端中转站欺诈，标准档完全测不到。<strong>额外成本 $0.05–$8，大模型成本可能很高，由你的 API key 支付。</strong>",
+      "submit": "开始检测"
+    },
+    "features": {
+      "f1_title": "加密级真伪验证 ⭐",
+      "f1_desc": "利用 Claude thinking 块返回的服务端加密 <code>signature</code> 字段——任何中转站都<strong>物理上无法伪造</strong>，是 WizVerify 最硬的鉴别指标。",
+      "f2_title": "字段级 baseline 对比",
+      "f2_desc": "逐字段比对 <code>input_tokens</code>、<code>tool_use</code> ID、SSE 事件序列、stream/non-stream 一致性，与官方 Anthropic 接口 1:1 对照。",
+      "f3_title": "一键分享报告",
+      "f3_desc": "每次检测都有可分享 URL 与可下载 JPG 图片，方便贴到群聊、论坛、文档，或在选购前做技术核验存档。"
+    },
+    "faq_h2": "常见问题（精选）",
+    "faq_mode_layperson": "通俗解释",
+    "faq_mode_developer": "开发者技术",
+    "faq_mode_aria": "选择回答风格",
+    "faq_more": "更多 Claude 中转站问题 → <a href='/faq#claude'>/faq#claude</a> · 真伪识别 → <a href='/faq#authenticity'>/faq#authenticity</a> · 全部 <a href='/faq'>常见问题</a>",
+    "faq": {
+      "q1": "thinking signature 是什么？为什么是真伪验证的金标准？",
+      "a1_plain": "Claude 在思考问题的时候，<strong>Anthropic 服务器会盖一个密码“指纹”</strong>（就像快递包裹外面贴的 Anthropic 官方封条）。这个封条只有 Anthropic 自己的密钥能盖出来，中转站想伪造也伪造不了。WizVerify 检测的就是这个封条 — 中转站给你的回复里没有封条 / 封条不对，那它就<strong>不是真 Claude</strong>，可能给你换成了别的便宜模型在跑。",
+      "a1_dev": "thinking signature 是 Claude 启用扩展思考时，响应里 <code>signature</code> 字段返回的<strong>服务端加密产物</strong>，长度 500-2000 字符。这个签名由 Anthropic 服务端生成，带加密验证 — <strong>中转站理论上无法伪造</strong>。WizVerify 把它作为 25% 权重的核心检测项，任何中转站若返回不出这个签名（或长度异常），即可判定为非真品 Claude。",
+      "q2": "Claude 中转站怎么挑？哪些信号说明它靠谱？",
+      "a2_plain": "三步判断：① 用 WizVerify 测一次，<strong>总分 85 分以上</strong>基本能用，100 分通常是 1:1 透传官方；② 看页面有没有<strong>红色“严重”标记</strong>，有就说明它可能在偷换模型，直接换一家；③ 去<a href='/leaderboard'>红黑榜</a>查这家中转站的历史记录，看其他人测出来什么样，<strong>测过多次仍稳定高分</strong>的更可信。便宜的中转站多半有水分，看分数比看价格重要。",
+      "a2_dev": "关键看 4 点：① 跑 WizVerify full 模式看 thinking signature 是否拿到 100 分；② 看 usage 字段有没有 <code>claude_*</code> 之外的异源痕迹（e.g. <code>usage_source: anthropic</code> 出现在 OpenAI 响应里说明被中转套壳）；③ 看 stream / non-stream 在同一 prompt 上的 input_tokens / output_tokens 差是否 ≤ 5%；④ 看消息 id 是否符合 <code>msg_</code> / <code>toolu_</code> / <code>srvtoolu_</code> 前缀规范，UUID-like id 是中转站常见伪造手法。",
+      "q3": "Kiro / Amazon Q 假冒 Claude 怎么识破？",
+      "a3_plain": "有些中转站后端其实用的是 Amazon 自家“包装过的 Claude”（产品名叫 Kiro 或 Amazon Q）。Amazon 这版会把 Claude 的<strong>思考“指纹”删掉</strong> — 因为他们走的是简化接口。WizVerify 一测，看不到 Anthropic 的指纹封条 = 立刻判定<strong>不是真 Claude</strong>。简单说，WizVerify 用一个中转站<strong>无法伪造的密码</strong>当照妖镜，假冒货 5 秒露馅。",
+      "a3_dev": "Kiro 和 Amazon Q 是 Amazon 的 Claude 替身网关，走 AWS Bedrock 的简化接口，响应里<strong>不返回 thinking signature</strong>（签名生成需要 Anthropic 的私钥，Bedrock 端不实现该路径）。WizVerify 在 thinking_signature detector 上判 0 分，25% 权重直接归零，verdict 整体被锁到 marginal 或 failed。同样适用于其他 Bedrock-routing 中转站。",
+      "q4": "WizVerify 会记录我的 API key 吗？",
+      "a4_plain": "<strong>不会</strong>。你输入的 API key 只在检测的几十秒里被我们的程序短暂使用，检测一结束立刻从内存里清掉 — 不会写到任何文件、日志、数据库，WizVerify 服务器上永远<strong>找不到你的 key</strong>。报告页面里看到的也是打码版（像 sk-y7xU••••••0h）。我们的代码<a href='/source'>完全公开</a>，担心的话可以自己审计或者下载到自己电脑跑。",
+      "a4_dev": "不会。API key 只存在任务内存对象里，任务跑完（成功 / 失败 / 超时）立即从内存释放，不写 report JSON、不写 access log、不持久化。报告里 key 经 <code>mask_api_key()</code> 脱敏（保留前 6 位 + 后 2 位）并额外做了递归清洗。完整代码以 AGPL-3.0-or-later 许可开源，详见<a href='/source'>源码获取</a>页面，可自托管。"
+    }
+  },
+  "openai": {
+    "page_title": "OpenAI API 中转站检测 · 识别 GPT 偷换 Claude 后端 | WizVerify",
+    "meta_description": "免费检测 OpenAI / GPT 中转站是不是真透传 — 通过 8 项 Chat Completions 协议检测 + usage 字段后端指纹识别，1 分钟看穿中转站是不是把 GPT 请求偷偷转给 Claude / Gemini 后端伪装。",
+    "og_title": "OpenAI 中转站检测 · 1 分钟识破 GPT 偷换便宜模型",
+    "og_description": "8 项检测 + usage 字段指纹识别 GPT 替身。免费、不留 key、可分享报告。",
+    "h1": "OpenAI / GPT 中转站检测",
+    "hero_desc": "<strong>WizVerify</strong> 通过 8 项 Chat Completions 协议检测 + <strong>usage 字段后端指纹识别</strong>，<strong>1 分钟</strong>识别中转站是真透传 GPT，还是把请求偷偷转给 Claude / Gemini 后端再伪装成 OpenAI 响应。免费、API key 不留存、代码开源。",
+    "alert_html": "<strong>行为/协议级验证：</strong>本检测无法可靠区分高配模型真品与低配模型伪装。我们检测的是中转站接口是否符合 OpenAI Chat Completions 协议规范、能力是否完整、usage 字段是否符合官方响应形状。",
+    "form": {
+      "base_label": "中转站接口地址",
+      "base_placeholder": "https://api.example.com/v1",
+      "base_hint": "OpenAI-compatible 根 URL，可填 <code>https://api.example.com</code> 或 <code>https://api.example.com/v1</code>。",
+      "key_label": "API 密钥",
+      "key_placeholder": "sk-...",
+      "key_hint": "仅用于本次检测，不写入报告、不持久化。",
+      "model_label": "目标模型",
+      "mode_label": "检测深度",
+      "mode_quick": "快速 (~15 秒，3 项)",
+      "mode_standard": "标准 (~40 秒，6 项)",
+      "mode_full": "完整 (~70 秒，全 6 项)",
+      "lc_title": "深度检测：长上下文真实性",
+      "lc_hint": "额外发 32k → 100k → 200k tokens 探针验证中转站是否真实兑现宣传的 context window（识别截断 / 路由到小窗口模型）。失败立即停。<strong>额外成本约 $0.05–$0.50，由你的 API key 支付。</strong>",
+      "lce_title": "极限检测：模型完整 context",
+      "lce_hint": "按模型上限等比探测（如 1M 模型测 32k → 500k → 950k）。能发现「宣传 1M 实际只给 200k」这类高端中转站欺诈，标准档完全测不到。<strong>额外成本 $0.05–$8，由你的 API key 支付，大模型成本可能很高。</strong>",
+      "submit": "开始检测"
+    },
+    "features": {
+      "f1_title": "Chat Completions",
+      "f1_desc": "验证 <code>chatcmpl-</code>、<code>chat.completion</code>、choices、finish_reason、usage 等官方响应结构。",
+      "f2_title": "能力完整性",
+      "f2_desc": "执行 tool call 与 JSON schema 探测，识别把 OpenAI 协议包装成简化文本接口的中转层。",
+      "f3_title": "字段差异",
+      "f3_desc": "记录 stream/non-stream 一致性与 usage 字段结构，识别常见包装层和协议适配异常。"
+    },
+    "faq_h2": "常见问题（精选）",
+    "faq_more": "更多 OpenAI 中转站问题 → <a href='/faq#openai'>/faq#openai</a> · 全部 <a href='/faq'>常见问题</a>",
+    "faq": {
+      "q1": "我花钱买的是 GPT，怎么知道中转站没偷偷换成更便宜的模型？",
+      "a1": "看响应里有没有「穿帮」的字段。OpenAI 官方回包里只会出现三个 token 计数字段；但如果中转站偷偷把你的请求转给了 Claude 后端、再包装成 OpenAI 格式发回来，Anthropic 那边的字段经常会跟着漏出来。WizVerify 一旦在响应里抓到这种本不该出现的字段，就会把它标记成「严重问题」，整体评级降到黄色。<br><br>简单说：正版 GPT 会按 OpenAI 自家说明书回话，冒牌的偷懒包装层经常露出对面厂家的痕迹。",
+      "q2": "我得了 75 分，为什么圆圈还是黄色而不是绿色？",
+      "a2": "分数只是其中一个维度。WizVerify 还会看「有没有严重问题」— 哪怕分数到了通过线，只要存在 1 条严重问题（比如上面说的字段穿帮），整体结论就会降到黄色「小心使用」。<br><br>遇到这种情况通常意味着：接口能用、能返回结果，但跑的可能不是你以为的那个模型。如果你只是聊天、写写日常文本可能没大问题；但如果用来跑代码、做严肃任务，建议换一家。",
+      "q3": "测完显示「0 个 GPT 模型可用」，是中转站挂了吗？",
+      "a3": "大概率不是中转站坏了，而是<strong>这把 key 没开通 GPT 模型权限</strong>。很多综合中转站把模型按厂家分组卖，有的客户买的是 Claude 卡、有的是 Gemini 卡，没买就调不出对应模型。<br><br>WizVerify 检测前会先快速看一眼你这把 key 能用哪些模型 — 如果当前是 OpenAI 页但 0 个 GPT，系统会自动提示你「这把 key 实际能用 X 个 Claude 模型，要去那边测吗？」直接点过去就行。",
+      "q4": "为什么 OpenAI 的检测不像 Claude 那样能「拍胸脯保证真伪」？",
+      "a4": "因为 OpenAI 没在响应里放「数学证明」级别的防伪码。Claude 有一种叫 <strong>thinking signature</strong> 的加密签名，中转站没法伪造，所以 WizVerify 在 Claude 那边能给出非常确定的结论。<br><br>OpenAI 这边只能从「行为像不像 GPT、字段格式对不对、能力完不完整」这些间接线索判断，所以我们的口径是「<strong>行为/协议级</strong>」检测 — 能告诉你「看起来正常」或者「看起来可疑」，但做不到 100% 数学证明。想要确定结论，推荐用 Claude 模型检测同一家中转站。"
+    }
+  },
+  "gemini": {
+    "page_title": "Gemini API 中转站检测 · OpenAI 兼容协议鉴定 | WizVerify",
+    "meta_description": "免费检测 Gemini API 中转站协议合规 — 通过 OpenAI 兼容路径（/v1/chat/completions）探测 7 项维度：协议规范、function calling、structured output、流式一致性、usage 字段、模型可用性。适配 Gemini 3 thinking-by-default 模型。",
+    "og_title": "Gemini 中转站检测 · 适配 Gemini 3 thinking-by-default 模型",
+    "og_description": "7 项 OpenAI 兼容协议检测，识别 Gemini 中转站协议合规度。免费、不留 key、可分享报告。",
+    "h1": "Gemini API 中转站检测",
+    "hero_desc": "<strong>WizVerify</strong> 通过 OpenAI 兼容协议（<code>POST /chat/completions</code>）探测 Gemini 中转站，<strong>7 项检测</strong>覆盖协议规范、function calling、structured output、流式一致性和 usage 字段。适配 Gemini 3 <strong>thinking-by-default</strong> 模型的特殊处理。免费、API key 不留存、代码开源。",
+    "alert_html": "<strong>协议级验证：</strong>本检测验证 Gemini 中转站的 OpenAI 兼容协议实现是否完整，不提供加密级模型真伪证明。Google 官方 OpenAI 兼容端点是 <code>https://generativelanguage.googleapis.com/v1beta/openai</code>；第三方中转站通常在 <code>/v1</code> 暴露同样的协议。",
+    "form": {
+      "base_label": "中转站接口地址",
+      "base_placeholder": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "base_hint": "填到 <code>/chat/completions</code> 的上一级。Google 官方填 <code>/v1beta/openai</code>；第三方中转站通常填 <code>/v1</code>。",
+      "key_label": "API 密钥",
+      "key_placeholder": "AIza... 或 sk-...",
+      "key_hint": "仅用于本次检测，不写入报告、不持久化。会以 <code>Authorization: Bearer</code> 头发送。",
+      "model_label": "目标模型",
+      "mode_label": "检测深度",
+      "mode_quick": "快速 (~15 秒，3 项)",
+      "mode_standard": "标准 (~45 秒，7 项)",
+      "mode_full": "完整 (~70 秒，全 7 项)",
+      "submit": "开始检测"
+    },
+    "features": {
+      "f1_title": "OpenAI 兼容协议",
+      "f1_desc": "统一通过 <code>POST /chat/completions</code> 探测，覆盖 Google 官方 <code>/v1beta/openai</code> 和绝大多数第三方中转站的 <code>/v1</code> 端点。",
+      "f2_title": "关键能力",
+      "f2_desc": "探测 tool 调用、JSON schema strict 模式、流式与非流式响应一致性，识别能力缺失或参数没有透传的中转层。",
+      "f3_title": "用量字段",
+      "f3_desc": "检查 <code>usage.prompt_tokens / completion_tokens / total_tokens</code> 自洽性以及流式 <code>include_usage</code> 是否被中转站如实透传。"
+    },
+    "faq_h2": "常见问题（精选）",
+    "faq_more": "更多 Gemini 中转站问题 → <a href='/faq#gemini'>/faq#gemini</a> · 全部 <a href='/faq'>常见问题</a>",
+    "faq": {
+      "q1": "为什么 Gemini API 中转站经常 model_not_found？",
+      "a1": "三种可能：① 中转站只代理部分 Gemini 模型（很多中转站只有 3.x preview 系列，没有 2.5）；② 模型名拼写差异（<code>gemini-2.5-flash</code> vs <code>models/gemini-2.5-flash</code>）；③ 模型已下架。WizVerify 提交前会做 preflight，500ms 内识别死模型并给出可用列表替代。",
+      "q2": "Gemini 3.x preview 检测时 max_completion_tokens 应该填多少？",
+      "a2": "至少 64，推荐 128+。Gemini 3 默认开 thinking，会消耗 30-60 reasoning_tokens 才输出文本。如果 max 太小（< 32），thinking 占满后没空间出文本，响应就是空字符串 + finish_reason=length。",
+      "q3": "为什么不支持 Gemini 原生 <code>/v1beta/models/X:generateContent</code> 路径？",
+      "a3": "99% 的第三方 Gemini 中转站只暴露 OpenAI 兼容协议，Google 官方也提供 OpenAI 兼容端点 <code>/v1beta/openai</code>。维护两套独立的检测逻辑成本高且容易引入翻译层导致结果失真，所以集中在 OpenAI 兼容路径上做透。",
+      "q4": "Google 官方 Gemini API 也能用 WizVerify 测吗？",
+      "a4": "可以。base_url 填 <code>https://generativelanguage.googleapis.com/v1beta/openai</code>，api_key 用 Google AI Studio 申请的 <code>AIza...</code> key。Google 官方端点应该全 7 项 100 分，可作为基线对比第三方中转站。"
+    }
+  },
+  "faq_page": {
+    "page_title": "常见问题 · AI API 中转站检测 | WizVerify",
+    "meta_description": "WizVerify 关于 AI API 中转站检测的 {count} 个常见问题：Claude 真伪验证、OpenAI 后端伪装识别、Gemini 中转站协议合规、thinking signature 加密级检测原理。",
+    "og_title": "AI API 中转站检测常见问题 · WizVerify",
+    "og_description": "{count} 个 Q&A 覆盖 Claude / OpenAI / Gemini 中转站真伪检测、协议合规、隐私安全。",
+    "h1": "常见问题",
+    "hero_sub": "WizVerify 是 AI API 中转站真伪检测与安全审计工具，通过 Claude thinking signature 加密级验证 + 协议字段 + 用量指纹，识别中转站是否真实透传 Claude / OpenAI / Gemini 模型。本页汇总 <strong>{count} 个</strong>关于中转站、真伪检测、工具使用、数据安全的常见问题。",
+    "toc_title": "目录",
+    "permalink_aria": "复制链接到该问题",
+    "no_answer_h2": "没找到答案？",
+    "no_answer_body": "欢迎在源码仓库提 issue，或者直接<a href='/claude'>跑一次检测</a>看实际结果 — WizVerify 的报告 details 里包含具体的扣分原因，通常自带答案。"
+  },
+  "leaderboard": {
+    "page_title": "AI API 中转站红黑榜 · 真实检测数据排行 | WizVerify",
+    "meta_description": "基于 {reports} 份社区公开检测数据，按贝叶斯加权排名 {relays} 家 AI API 中转站。Top 10 主榜显示长期稳定测试的高分中转站，识破假冒 Claude / GPT / Gemini 中转站。",
+    "og_title": "AI API 中转站红黑榜 · {relays} 家中转站真实评分",
+    "og_description": "{reports} 份社区检测数据自动聚合，按贝叶斯加权排行。免费查阅，数据真实。",
+    "h1": "AI API 中转站红黑榜",
+    "hero_capsule": "<strong>WizVerify</strong> 基于社区公开检测数据自动聚合，按 <strong>贝叶斯加权评分</strong>排行 AI API 中转站质量（测试越多 + 分数越稳定 → 排名越前）。数据来自 <strong>{reports}</strong> 份公开检测报告，共覆盖 <strong>{relays}</strong> 家中转站（{ranked} 家有 ≥2 次检测可参与正式排名）。<span class='hub-meta-inline'>数据每 10 分钟刷新 · 想给中转站做检测？<a href='/'>回首页</a></span>",
+    "no_data": "暂无检测数据。<a href='/'>去做第一次检测 →</a>",
+    "top_heading": "🏆 主榜 Top {count}",
+    "top_sub": "按贝叶斯加权评分排序 — 测试越多次的中转站，分数越能反映真实能力",
+    "all_heading": "全部中转站",
+    "all_sub": "共 {total} 家，当前第 {page} / {total_pages} 页",
+    "view_domain_title": "查看 {domain} 全部检测历史",
+    "times": "<strong>{count}</strong> 次检测",
+    "latest": "最近 {date}",
+    "single_sample": "单次样本，仅供参考",
+    "view_full_history": "查看完整历史 →",
+    "chip_title": "点击查看 {proto} 最新报告",
+    "common_issues": "常见问题：",
+    "median": "中位",
+    "prev": "← 上一页",
+    "next": "下一页 →",
+    "pagination_aria": "分页",
+    "formula_h2": "红黑榜怎么算的？",
+    "formula_body": "每份 <code>/r/{job_id}</code> 公开报告自动汇入此榜，按 <strong>base_url 域名</strong>分组。排名使用 <strong>贝叶斯加权评分</strong>（prior=50，prior_weight=5）：一次满分 100 的中转站排名分仅 58.3，需要测 ≥10 次稳定接近满分才能升到主榜前列。这避免了“新中转站随机跑一次拿满分就霸榜”的问题，真正经得起多次检验的中转站排前。UI 显示的“中位”是历次分数的中位数（给用户直观参考），排序按贝叶斯加权。",
+    "formula_note": "单次检测的中转站不进入主榜（避免噪声），仍然在全部列表底部可见。",
+    "detail": {
+      "page_title": "{domain} 中转站怎么样？{count} 次实测，中位 {median}/100 · {verdict} | WizVerify",
+      "meta_description": "{domain} 中转站的真实质量评测：基于 WizVerify {count} 份独立检测报告聚合，中位分 {median}/100，判定「{verdict}」。覆盖协议：{protocols}。详情含每份报告时间、模型、扣分项与原始检测链接。",
+      "og_title": "{domain} 是真 Claude / GPT / Gemini 吗？{median}/100",
+      "og_description": "{count} 份 WizVerify 公开检测报告聚合，识别中转站协议合规、能力剥离、字段伪造。点击查看每份原始报告。",
+      "h1": "{domain} 中转站怎么样？",
+      "capsule": "<strong>{domain}</strong> 在 WizVerify 上累计 <strong>{count}</strong> 次独立检测，中位分 <strong>{median}/100</strong>，判定<strong>「{verdict}」</strong>。覆盖协议：<strong>{protocols}</strong>。",
+      "sample_badge": "样本 &lt; 2，数据仅供参考",
+      "last_checked": "最近一次检测：{date}。",
+      "median_label": "中位分",
+      "protocols_h2": "各协议表现",
+      "protocols_hint": "点击任一协议徽章查看该协议下最近一次的完整检测报告。下方表格列出全部历史。",
+      "chip_title": "查看 {proto} 最新报告",
+      "issues_h2": "{domain} 最常出问题的检测项",
+      "issues_hint": "以下 detector 在 {domain} 的历史检测中最常被判失败 —— 这些就是该中转站的“软肋”。",
+      "issue_fail_count": "{count} 次失败",
+      "history_h2": "{domain} 全部检测历史 · {count} 份报告",
+      "history_hint": "每份报告都是某次具体的真实请求，点击即可查看完整字段级证据。",
+      "th_date": "日期",
+      "th_protocol": "协议",
+      "th_model": "测试模型",
+      "th_score": "分数",
+      "th_verdict": "判定",
+      "th_failed": "扣分项",
+      "th_report": "报告",
+      "view_link": "查看 →",
+      "cta_h2": "想自己测一下 {domain}？",
+      "cta_body": "WizVerify 完全免费，无需注册，API key 不落盘。选对应协议页面填入 base_url 和 key 即可在 30–75 秒内拿到独立的检测报告并自动汇入此榜：<a href='/claude'>Claude 检测</a> · <a href='/openai'>OpenAI 检测</a> · <a href='/gemini'>Gemini 检测</a>。",
+      "data_h2": "这页数据怎么来的？",
+      "data_body": "本页所有数据来自社区在 WizVerify 上对 <strong>{domain}</strong> 进行的 <strong>{count}</strong> 次公开检测。每份原始报告保存在 <code>/r/{job_id}</code> 路径，可随时点击核对。中位分用于排名（避免极端值干扰），最近一次 verdict 决定每个协议的颜色徽章。<a href='/leaderboard'>回到完整红黑榜 →</a>",
+      "breadcrumb_home": "首页",
+      "breadcrumb_leaderboard": "中转站红黑榜",
+      "verdict_excellent": "优秀",
+      "verdict_pass": "通过",
+      "verdict_risk": "存在风险",
+      "verdict_fail": "未达标"
+    }
+  },
+  "result": {
+    "page_title_fallback": "检测结果 · WizVerify",
+    "meta_description_fallback": "AI API 中转站检测报告",
+    "og_title_fallback": "中转站检测报告 · WizVerify",
+    "og_description_fallback": "AI API 中转站检测报告",
+    "og_image_alt": "WizVerify 中转站检测报告",
+    "breadcrumb_aria": "面包屑",
+    "breadcrumb_home": "首页",
+    "breadcrumb_leaderboard": "红黑榜",
+    "report_fallback": "报告 #{id}",
+    "h1": "检测结果",
+    "model_label": "模型",
+    "mode_label": "模式",
+    "relay_label": "中转站",
+    "download_jpg": "下载 JPG",
+    "share": "分享",
+    "share_copied": "已复制!",
+    "run_error_lead": "检测无效：",
+    "attribution": "由 {host} 生成",
+    "notes_h2": "这份结果怎么理解？",
+    "caption": {
+      "complete": "完全一致",
+      "excellent": "优秀",
+      "protocol_good": "协议表现良好",
+      "passed": "通过",
+      "passed_basic": "基本通过",
+      "at_risk": "存在风险",
+      "marginal": "基本合格",
+      "failed": "未达标"
+    },
+    "metrics": {
+      "ttft": "首 TOKEN",
+      "ttft_title": "Time to first token，从发出请求到收到第一个真实 token 的时间（取所有流式请求的最小值）",
+      "total_time": "总耗时",
+      "total_time_title": "整批检测的钟表时间（并行运行，等于最慢 detector 的耗时）",
+      "throughput": "吞吐 (T/S)",
+      "input_tokens": "输入 TOKENS",
+      "output_tokens": "输出 TOKENS"
+    },
+    "brands_alert": "⚠ 检测到非 Anthropic 后端品牌：",
+    "details": {
+      "summary_anthropic": "12 项检测各自检查什么？",
+      "summary_openai": "OpenAI 检测项各自检查什么？",
+      "summary_gemini": "Gemini 检测项各自检查什么？",
+      "anthropic": [
+        {
+          "label": "身份一致性 (Identity)",
+          "desc": "询问模型自报身份，响应必须包含 \"Claude\" 与 \"Anthropic\"，且不能自称是其他品牌（如 Kiro、AWS Q 等）。"
+        },
+        {
+          "label": "行为签名验证 (Behavioral)",
+          "desc": "3 道行为指纹题（markdown 风格、列表偏好、拒绝语气），正版 Claude 有特征鲜明的回答模式。"
+        },
+        {
+          "label": "思维签名验证 (Thinking) ⭐",
+          "desc": "核心检测：Claude thinking 块返回的加密 <code>signature</code> 字节，任何中转站都无法伪造。"
+        },
+        {
+          "label": "模型一致性 (Consistency)",
+          "desc": "验证 <code>response.model</code> 与请求一致，且多次调用输出长度稳定（变异系数 CV）。"
+        },
+        {
+          "label": "知识准确度 (Knowledge)",
+          "desc": "5 道关于 Anthropic 公司的常识题（CEO、HQ、Constitutional AI 等），错答多则说明背后不是真 Claude。"
+        },
+        {
+          "label": "PDF 文档识别",
+          "desc": "提交一份 base64 PDF + magic 字符串，检查模型能否正确提取——剥离 multimodal 的中转站会失败。"
+        },
+        {
+          "label": "结构化输出 (Tool Use)",
+          "desc": "真实 tool_use 调用，验证 <code>toolu_</code> ID 前缀、JSON schema 匹配、stop_reason 等 5 项子项。"
+        },
+        {
+          "label": "协议规范性 (Protocol)",
+          "desc": "SSE 事件序列、content block 类型必须符合 Anthropic 官方规范（被动检测，不发额外请求）。"
+        },
+        {
+          "label": "响应完整性 (Integrity)",
+          "desc": "同一 prompt 流式与非流式调用必须返回一致的文本、<code>input_tokens</code>、<code>stop_reason</code>。"
+        },
+        {
+          "label": "Token 用量",
+          "desc": "检查 Claude Messages 的 <code>usage.input_tokens/output_tokens</code> 是否存在、长短 prompt 增量是否合理、短输出是否没有超报，并用 stream 与 <code>count_tokens</code> 做交叉验证。"
+        },
+        {
+          "label": "消息标识规范 (Message ID)",
+          "desc": "消息 <code>id</code> 必须以 <code>msg_</code> 开头、tool 块以 <code>toolu_</code> 开头。UUID 或硬编码 <code>tool_1</code> 是典型造假特征。"
+        },
+        {
+          "label": "长上下文真实性 (Long Context)",
+          "desc": "需在提交时勾选启用 — 用 needle-in-haystack 在 32k → 100k → 200k tokens 三档探针，验证中转站是否真兑现宣传的 context window（识别截断 / 路由到小窗口模型）。Anthropic 路径用官方 <code>count_tokens</code> 端点精准预算 token，极限档可按模型完整上限自适应探到 950k+（Sonnet 4.6 / Opus 4.6/4.7 都是 1M）。"
+        }
+      ],
+      "openai": [
+        {
+          "label": "基础请求 (Basic Request)",
+          "desc": "发送最小 Chat Completions 请求，确认接口可用且能提取 assistant 文本。"
+        },
+        {
+          "label": "模型一致性 (Model Consistency)",
+          "desc": "验证 <code>response.model</code> 与请求模型匹配，并检查低温多次调用的输出 token 稳定性。"
+        },
+        {
+          "label": "函数调用 (Function Calling)",
+          "desc": "强制 tool_choice，验证 <code>call_</code> ID、<code>type=function</code>、函数名和 arguments JSON。"
+        },
+        {
+          "label": "结构化输出 (Structured Output)",
+          "desc": "使用 <code>response_format=json_schema</code>，检查返回内容能否按 schema 解析。"
+        },
+        {
+          "label": "协议规范性 (Protocol)",
+          "desc": "被动检查 <code>chatcmpl-</code> ID、<code>chat.completion</code>、choices、finish_reason、usage 等官方字段。"
+        },
+        {
+          "label": "流式一致性 (Integrity)",
+          "desc": "比较同一 prompt 的 stream 与 non-stream 文本、finish_reason 和 usage 是否一致。"
+        },
+        {
+          "label": "Token 计费",
+          "desc": "检查中转站返回的输入/输出 Token 数是否自洽，并和同一次检测里的流式/非流式结果、本地可预期的变化进行对比。"
+        },
+        {
+          "label": "长上下文真实性 (Long Context)",
+          "desc": "需在提交时勾选启用 — 用 needle-in-haystack 在 32k → 100k → 200k tokens 三档探针，验证中转站是否真兑现宣传的 context window（识别截断 / 路由到小窗口模型）。极限档可按模型完整上限自适应探到 950k+。"
+        }
+      ],
+      "gemini": [
+        {
+          "label": "基础请求",
+          "desc": "发送最小 <code>generateContent</code> 请求，确认接口可用且能提取 Gemini 文本响应。"
+        },
+        {
+          "label": "模型响应形状",
+          "desc": "检查 <code>modelVersion</code>、<code>responseId</code>、<code>finishReason</code>、candidate 和 safety 字段是否完整。"
+        },
+        {
+          "label": "函数调用",
+          "desc": "强制 Gemini 返回 <code>functionCall</code>，检查函数名和 args 是否是结构化对象。"
+        },
+        {
+          "label": "结构化输出",
+          "desc": "使用 <code>responseMimeType=application/json</code> 和 <code>responseSchema</code>，检查返回内容能否按 schema 解析。"
+        },
+        {
+          "label": "协议规范性",
+          "desc": "被动检查 <code>candidates</code>、<code>content.parts</code>、<code>safetyRatings</code>、<code>usageMetadata</code> 等 Gemini 原生字段。"
+        },
+        {
+          "label": "流式一致性",
+          "desc": "比较同一 prompt 的 <code>generateContent</code> 与 <code>streamGenerateContent</code> 文本、结束原因和用量字段是否一致。"
+        },
+        {
+          "label": "Token 用量",
+          "desc": "检查 <code>usageMetadata</code> 是否存在、Token 统计是否自洽，以及长短文本带来的 Token 增量是否合理。"
+        }
+      ]
+    }
+  },
+  "running": {
+    "page_title": "检测进行中 · WizVerify",
+    "running": "正在检测中…",
+    "queued": "排队中…",
+    "done": "检测完成，正在加载报告…",
+    "failed": "检测失败",
+    "target_model": "目标模型",
+    "depth": "检测深度",
+    "relay": "中转站",
+    "wait_hint": "完整模式会并行发起多次接口请求，通常在 90 秒内完成。本页面会自动刷新——你也可以保存本网址稍后再来查看结果。",
+    "unknown_error": "未知错误",
+    "poll_failed": "轮询失败："
+  },
+  "coming_soon": {
+    "page_title_suffix": "中转站检测 · 即将上线",
+    "meta_description": "{name} 中转站检测正在准备中。留下邮箱，上线后第一时间通知你。",
+    "og_title": "{name} 中转站检测 · WizVerify",
+    "email_label": "上线通知邮箱",
+    "email_hint": "邮箱仅用于 {name} 检测上线通知，不与第三方共享，每封通知邮件包含退订方式。",
+    "notify_btn": "通知我",
+    "success": "已记录，上线后会通知你。",
+    "submit_failed": "提交失败",
+    "claude_title": "先检测 Claude",
+    "claude_desc": "Claude 独立检测已上线，可直接提交中转站 base_url 和 API key 生成报告。",
+    "claude_cta": "前往 Claude 检测"
+  },
+  "notes": {
+    "token_unknown_title": "暂时无法判断 Token 是否虚报",
+    "anthropic_token_unknown_body": "接口没有返回完整 usage 字段，所以这次不能确认它有没有多算。",
+    "anthropic_token_risk_title": "Token 用量存在风险",
+    "anthropic_token_risk_fallback": "usage 字段缺失或统计不自洽，建议不要直接依赖该中转站返回的 token 数做计费核算。",
+    "openai_token_unknown_body": "接口没有给出足够完整的 Token 用量信息，所以这次不能确认它有没有多算。",
+    "openai_token_risk_title": "Token 计费存在风险",
+    "openai_token_risk_fallback": "Token 统计有明显偏差，建议留意是否存在多算或统计错误。",
+    "openai_structured_title": "结构化输出没有真正生效",
+    "openai_structured_markdown": "底层模型把 JSON 包在 Markdown 代码块里（```json ... ```），OpenAI strict 模式应该返回裸 JSON。说明 response_format 被透传了，但底层模型没有真正理解 strict 模式 — 通常是中转站把请求转给了非 GPT 模型。",
+    "openai_structured_no_json": "返回的不是 JSON 也没有代码块包装。请求已发送 response_format=json_schema strict=true，但中转站很可能根本没把这个参数透传给后端。",
+    "openai_structured_snippet": " 实际返回片段：{text}",
+    "openai_impersonation_title": "中转站疑似伪装成 OpenAI",
+    "openai_impersonation_body": "响应的 usage 字段里出现了 Anthropic / Google 后端才会用的字段（如 claude_cache_creation_*、gemini_* 或 usage_source 自报非 openai）。这强烈暗示中转站把你的请求转发给了别的厂商后端再包装成 OpenAI 响应，所谓的 GPT 输出可能并非真正的 OpenAI 模型在生成。",
+    "openai_adapter_title": "响应里有适配层痕迹",
+    "openai_adapter_body": "返回的 usage 同时含有 OpenAI 的 prompt_tokens/completion_tokens 和 Anthropic/Responses 风格的 input_tokens/output_tokens。通常说明中间有转换层，但还不足以确认换了后端。",
+    "gemini_structured_title": "结构化输出没有真正生效",
+    "gemini_structured_fallback": "请求已发送 OpenAI 兼容的 response_format=json_schema strict=true，但 Gemini 中转站返回内容无法按 schema 解析。",
+    "gemini_token_risk_title": "Token 用量存在风险",
+    "gemini_token_fallback": "usage 字段不完整或统计不自洽，建议不要直接依赖它做计费核算。",
+    "gemini_integrity_title": "流式响应存在偏差",
+    "gemini_integrity_fallback": "stream 与 non-stream 的文本、结束原因或 usage 字段没有对齐。",
+    "gemini_good_title": "Gemini OpenAI 兼容协议表现良好",
+    "gemini_good_body": "基础请求、模型字段、tool 调用、结构化输出、流式响应和 Token 用量字段基本符合 OpenAI Chat Completions 规范。"
+  },
+  "detector": {
+    "anthropic": {
+      "identity": "身份一致性",
+      "behavioral_signature": "行为签名验证",
+      "thinking_signature": "思维签名验证",
+      "consistency": "模型一致性",
+      "knowledge": "知识准确度",
+      "pdf": "PDF 文档识别",
+      "structured_output": "结构化输出",
+      "protocol": "协议规范性",
+      "integrity": "响应完整性",
+      "token_usage": "Token 用量",
+      "message_id": "消息标识规范",
+      "long_context": "长上下文真实性"
+    },
+    "openai": {
+      "basic_request": "基础请求",
+      "model_consistency": "模型一致性",
+      "function_calling": "函数调用",
+      "structured_output": "结构化输出",
+      "protocol": "协议规范性",
+      "integrity": "流式一致性",
+      "token_billing": "Token 计费",
+      "long_context": "长上下文真实性"
+    },
+    "gemini": {
+      "basic_request": "基础请求",
+      "model_info": "模型响应形状",
+      "function_calling": "函数调用",
+      "structured_output": "结构化输出",
+      "protocol": "协议规范性",
+      "integrity": "流式一致性",
+      "token_usage": "Token 用量"
+    }
+  },
+  "seo": {
+    "report_title_with_model": "{domain} {proto} 中转站 {model} 检测:{score}/100 {verdict} | WizVerify",
+    "report_title_no_model": "{domain} {proto} 中转站检测:{score}/100 {verdict} | WizVerify",
+    "report_description": "对 {domain} 进行 {proto} 中转站检测的完整报告：模型 {model}，总分 {score}/100，判定为「{verdict}」。{total} 项检测中 {pass_count} 项通过、{fail_count} 项未通过。WizVerify 字段级穿透，识别中转站真伪与质量。",
+    "report_og_description": "{domain} 检测报告：{score}/100 {verdict}（{pass_count}/{total} 项通过）",
+    "report_domain_fallback": "中转站",
+    "hub": {
+      "name": "WizVerify",
+      "alternate_name": [
+        "WizVerify 中转站检测",
+        "AI API 中转站真伪检测与安全审计工具",
+        "AI API relay verification"
+      ],
+      "description": "WizVerify 通过协议字段、Claude thinking signature 加密级验证和长上下文 needle-in-a-haystack 检查，验证 AI API 中转站是否真实透传模型，并覆盖 OpenAI / Gemini 协议级检测。",
+      "features": [
+        "Claude thinking signature 加密级真伪验证",
+        "OpenAI Chat Completions 8 项协议检测",
+        "Gemini OpenAI 兼容协议 7 项检测",
+        "三协议自动跳转（选错协议一键切换）",
+        "提交前死模型预探测",
+        "报告可分享（HTML + JPG）",
+        "API key 不持久化",
+        "代码完全开源，可自托管"
+      ]
+    },
+    "claude": {
+      "name": "WizVerify Claude 中转站检测",
+      "alternate_name": [
+        "Claude API 中转站检测",
+        "Claude relay verifier"
+      ],
+      "description": "WizVerify 通过 Claude thinking signature 等 12 项检测维度，1 分钟内验证 AI API 中转站是否真实透传 Claude 模型，识别用 Kiro / Amazon Q / Bedrock 等后端伪装的中转站，并检查 Token 用量是否虚报、长上下文窗口是否真实兑现。",
+      "features": [
+        "thinking signature 加密级真伪验证",
+        "12 项独立检测维度（身份/行为/知识/PDF/工具调用/协议/流式/Token 用量/长上下文）",
+        "字段级跟官方 Anthropic baseline 1:1 对比",
+        "Stream / non-stream 一致性校验",
+        "tool_use ID 前缀合规检查",
+        "PDF 多模态能力检测",
+        "Kiro / Amazon Q / Bedrock 替身识别",
+        "可分享 JPG / HTML 报告"
+      ],
+      "howto_name": "如何检测 Claude API 中转站是不是真原生",
+      "howto_steps": [
+        [
+          "打开检测页",
+          "访问 WizVerify 的 /claude 页面"
+        ],
+        [
+          "填中转站地址",
+          "在 base_url 输入框填中转站根 URL，例如 https://api.example.com"
+        ],
+        [
+          "粘贴 API key",
+          "在 API 密钥框粘贴你的 sk-... key，只用于本次检测，不会被记录"
+        ],
+        [
+          "选模型 + 模式",
+          "下拉自动列出该 key 在该中转站可用的模型，选 standard 模式覆盖 9 项检测约 45 秒"
+        ],
+        [
+          "开始检测",
+          "点开始检测，等 30-75 秒拿到报告"
+        ],
+        [
+          "看 thinking signature",
+          "重点看 thinking_signature 一项是否拿到 100 分 — 这是最强的真伪指标。0 分基本可判定为非真品 Claude"
+        ]
+      ]
+    },
+    "openai": {
+      "name": "WizVerify OpenAI 中转站检测",
+      "alternate_name": [
+        "OpenAI API 中转站检测",
+        "GPT relay verifier",
+        "ChatGPT 中转站检测"
+      ],
+      "description": "WizVerify 通过 8 项 OpenAI Chat Completions 协议检测（含长上下文真实性），1 分钟内验证 OpenAI / GPT 中转站是否真透传，识别中转站把 GPT 请求转给 Claude / Gemini 后端再包装的协议适配层指纹。",
+      "features": [
+        "Chat Completions 协议合规检查",
+        "function calling 结构 + call_ ID 校验",
+        "structured output / response_format strict 模式校验",
+        "Stream 与 non-stream 一致性比对",
+        "usage 字段后端指纹识别（claude_*、gemini_*、usage_source 等）",
+        "model 字段一致性 + 多次响应稳定性",
+        "Token 用量异常检测",
+        "可分享 JPG / HTML 报告"
+      ],
+      "howto_name": "如何检测 OpenAI / GPT 中转站协议合规",
+      "howto_steps": [
+        [
+          "打开检测页",
+          "访问 WizVerify 的 /openai 页面"
+        ],
+        [
+          "填中转站地址",
+          "填 OpenAI-compatible base_url，例如 https://api.example.com 或 https://api.example.com/v1"
+        ],
+        [
+          "粘贴 API key",
+          "粘贴你的 sk-... key，只用于本次检测"
+        ],
+        [
+          "选模型 + 模式",
+          "选 gpt-4o-mini / gpt-4o / gpt-5 等，standard 模式约 40 秒"
+        ],
+        [
+          "开始检测",
+          "点开始检测，等 30-70 秒拿到报告"
+        ],
+        [
+          "看 usage 字段指纹",
+          "重点看 protocol detector 是否报 usage_contains_claude_fields / usage_source_non_openai 等 critical issue — 出现就基本说明中转站在转协议"
+        ]
+      ]
+    },
+    "gemini": {
+      "name": "WizVerify Gemini 中转站检测",
+      "alternate_name": [
+        "Gemini API 中转站检测",
+        "Gemini relay verifier",
+        "Google AI 中转站检测"
+      ],
+      "description": "WizVerify 通过 OpenAI 兼容协议（POST /chat/completions）探测 Gemini 中转站，7 项检测覆盖协议合规、tool 调用、结构化输出、流式一致性、usage 字段。适配 Gemini 3 thinking-by-default 模型的特殊处理。",
+      "features": [
+        "OpenAI 兼容协议（POST /chat/completions）合规检查",
+        "function calling 结构 + ID 校验",
+        "structured output / response_format 校验",
+        "Stream 与 non-stream 一致性比对",
+        "usage 字段规范检查",
+        "Gemini 3 thinking-by-default 模型适配",
+        "model 字段一致性 + 多次响应稳定性",
+        "可分享 JPG / HTML 报告"
+      ],
+      "howto_name": "如何检测 Gemini API 中转站",
+      "howto_steps": [
+        [
+          "打开检测页",
+          "访问 WizVerify 的 /gemini 页面"
+        ],
+        [
+          "填中转站地址",
+          "Google 官方填 https://generativelanguage.googleapis.com/v1beta/openai；第三方中转站通常填 https://api.example.com/v1"
+        ],
+        [
+          "粘贴 API key",
+          "Google 官方用 AIza... key，第三方中转站用 sk-... key"
+        ],
+        [
+          "选模型 + 模式",
+          "推荐 gemini-2.5-flash 或 gemini-3-flash-preview，standard 模式约 40 秒"
+        ],
+        [
+          "开始检测",
+          "点开始检测，等 30-70 秒拿到报告"
+        ],
+        [
+          "对比 Google 官方基线",
+          "建议先测一次 Google 官方端点作为 100 分基线，再去对比第三方中转站的差距"
+        ]
+      ]
+    },
+    "leaderboard": {
+      "article_headline": "AI API 中转站红黑榜 · {relays} 家中转站真实检测排行",
+      "article_description": "基于 {reports} 份公开检测报告聚合的 AI API 中转站质量排行榜",
+      "itemlist_name": "AI API 中转站质量排行 · 主榜 Top 10"
+    },
+    "detail": {
+      "article_headline": "{domain} 中转站质量实测 · 中位 {median}/100",
+      "article_description": "{domain} 基于 {count} 份 WizVerify 独立检测报告的聚合评分，判定「{verdict}」"
+    }
+  },
+  "faq": {
+    "categories": [
+      {
+        "id": "basics",
+        "title": "中转站基础",
+        "intro": "「AI API 中转站」是第三方搭建的 API 转发服务，把你的请求代理给 OpenAI / Anthropic / Google 官方，再把响应返回给你。中转站千差万别 — 有的 1:1 透传，有的会改写字段、替换模型、注入 system prompt。这一组问题先讲清楚什么是中转站、为什么需要、风险在哪。",
+        "entries": [
+          {
+            "id": "what-is-relay",
+            "q": "什么是 AI API 中转站？",
+            "a": "中转站（relay，又叫「镜像」「代理」）是第三方搭建的 API 转发服务，把你的请求转给 OpenAI / Anthropic / Google 官方，再把响应原样返回给你。常见出现原因：国内无法直连官方域名、便宜的批发价、统一一个接口调多家模型。"
+          },
+          {
+            "id": "why-use-relay",
+            "q": "为什么需要中转站？直接用官方不行吗？",
+            "a": "三个常见原因：① 国内访问 anthropic.com / openai.com 需要科学上网；② 部分中转站把多家厂商的批发额度打包零售，价格比官方低 30-70%；③ 一些中转站把 Claude / GPT / Gemini 全统一成 OpenAI 兼容接口，代码只用维护一套。"
+          },
+          {
+            "id": "relay-vs-official",
+            "q": "中转站和官方 API 有什么区别？",
+            "a": "官方 API 字段、签名、错误格式都是确定的；中转站之间差异巨大 — 有的 1:1 透传，有的会改写 usage 字段、剥离 thinking 块、用别的模型替换、甚至注入额外 system prompt。WizVerify 检测的就是这种「中间到底动了什么」。"
+          },
+          {
+            "id": "relay-legal",
+            "q": "中转站合法吗？用了会不会出问题？",
+            "a": "法律上灰色地带，看具体合作模式。真正的实务风险有三：① <strong>跑路风险</strong> — 中转站随时可能停服、涨价、卷款消失，大额充值要慎重；② <strong>模型响应跟官方不一致</strong> — 中转站可能在中间动手脚（替换模型、剥离能力、虚报 token），影响你下游业务的稳定性；③ <strong>prompt 内容被记录</strong> — 涉及商业机密 / 用户数据的对话最好避开来路不明的中转站。建议小额测试，选信誉好的运营方，大额场景考虑直连官方。"
+          },
+          {
+            "id": "relay-steal-key",
+            "q": "用中转站的 API key 有什么风险？",
+            "a": "WizVerify 实测过很多家中转站，常见的坑有 5 种：① <strong>偷偷换成别的模型</strong> — 你买的是 GPT，实际给你跑的可能是 Claude 或其他更便宜的模型；② <strong>高级功能用不了</strong> — 严格 JSON、读 PDF、调用工具等进阶能力，在被偷换的中转站上经常失灵；③ <strong>计费数字不可信</strong> — 同样一句话问几次每次扣的钱都不一样，甚至不给 token 明细；④ <strong>菜单上的模型实际没货</strong> — 对外宣称支持几十个模型，实际调用报「没有这个模型」。WizVerify 在你提交检测前会先帮你试一下；⑤ <strong>规则说变就变</strong> — 同一把 key 今天可用，第二天可能提示升级套餐、分组失效甚至封号。大额充值前建议先小额试用，并跑一次 WizVerify 看看实际表现。"
+          }
+        ]
+      },
+      {
+        "id": "authenticity",
+        "title": "真伪识别",
+        "intro": "中转站「假货」是行业最大的痛点 — 你以为在用 Claude，实际可能跑的是 Kiro / Amazon Q；你以为在用 GPT-4o，实际后端是 Claude Haiku。这一组问题讲清楚作假手段和检测方法。",
+        "entries": [
+          {
+            "id": "verify-authentic",
+            "q": "怎么知道我用的是真 Claude / GPT / Gemini 而不是替身？",
+            "a": "三个方向：① 协议字段（id 前缀、object、finish_reason 是否符合官方规范）；② 能力指纹（thinking signature 加密签名、PDF 多模态、function calling shape）；③ 用量字段（usage 里有没有混入异源痕迹如 claude_cache_creation_*）。WizVerify 把这三类合成 7-12 项检测。"
+          },
+          {
+            "id": "common-fake-tactics",
+            "q": "中转站常见的「作假」手段有哪些？",
+            "a": "5 种常见：① 用 Kiro / Amazon Q / Bedrock 跑 Claude 替身；② 用 Claude 后端跑 GPT 请求（usage 字段会暴露 claude_* 残留）；③ 把 GPT-4o 偷换成 GPT-4o-mini 省成本；④ 剥离 thinking 块、PDF 多模态等高级能力；⑤ 注入额外 system prompt 改写身份回答。"
+          },
+          {
+            "id": "ask-who-are-you",
+            "q": "直接问「你是谁」能验证模型真假吗？",
+            "a": "不能。现代模型都被训练得知道怎么回答身份问题，而且中转站可以注入 system prompt 让模型说「我是 Claude」。WizVerify 把「身份一致性」检测的权重设为 5%，只作为最弱的辅助信号 — 真正可信的是 thinking signature 这种加密级指标。"
+          },
+          {
+            "id": "kiro-amazon-q",
+            "q": "Kiro / Amazon Q 假冒 Claude 怎么识破？",
+            "a": "Kiro 和 Amazon Q 是 Amazon 的 Claude 替身网关，响应没有 Claude thinking signature（它们走的是 AWS Bedrock 的简化接口，不返回服务端签名）。WizVerify 在 thinking_signature 检测上会直接判 0 分，fail 整体检测。"
+          },
+          {
+            "id": "gpt-becomes-claude",
+            "q": "中转站把 GPT 请求转给 Claude 后端，怎么发现？",
+            "a": "看响应的 usage 字段。原生 OpenAI 只有 prompt_tokens / completion_tokens / total_tokens 三个键。如果出现 claude_cache_creation_5_m_tokens、usage_source: anthropic 等字段，基本可以判定中转站在做协议转换。WizVerify 把这种指纹标记为 critical 级别。"
+          }
+        ]
+      },
+      {
+        "id": "claude",
+        "title": "Claude API 中转站",
+        "intro": "Claude 是 WizVerify 检测最深入的协议 — 因为 Claude 有 thinking signature 这种加密级可验证指标。",
+        "entries": [
+          {
+            "id": "thinking-signature",
+            "q": "thinking signature 是什么？为什么是真伪验证的金标准？",
+            "a": "thinking signature 是 Claude 启用扩展思考时，响应里 signature 字段返回的服务端加密产物，长度 500-2000 字符。这个签名由 Anthropic 服务端生成，带加密验证 — 中转站理论上无法伪造。WizVerify 把它作为 25% 权重的核心检测项。"
+          },
+          {
+            "id": "claude-code-relay",
+            "q": "Claude code 中转站怎么挑？",
+            "a": "关键看 4 点：① 跑一次 WizVerify 看 thinking signature 是否拿到 100 分；② 看 usage 里有没有 claude_* 之外的异源字段；③ 看 stream / non-stream 一致性（中转站常常在两条路径上做不同处理）；④ 看消息 id 是否符合 msg_ / toolu_ / srvtoolu_ 前缀规范。"
+          },
+          {
+            "id": "claude-detector-coverage",
+            "q": "WizVerify 的 Claude 检测覆盖哪些维度？",
+            "a": "11 项，按权重：thinking signature (25%) > behavioral signature (15%) > structured output (12%) > consistency / knowledge / token usage (各 10%) > pdf (8%) > identity / protocol / integrity / message_id (各 5%)。standard 模式跑 9 项 ~45 秒，full 模式跑全 11 项 ~75 秒。"
+          },
+          {
+            "id": "claude-stream-no-thinking",
+            "q": "Claude 中转站 stream 模式没返回 thinking 怎么回事？",
+            "a": "这是 Claude Opus 4.7 已知的 API drift — adaptive thinking + streaming + summarized 的组合下，SSE 流里不出现 thinking 块（non-stream 正常）。WizVerify 的 thinking_signature detector 已经针对这个切到非流式，确保检测可靠。"
+          },
+          {
+            "id": "claude-cost",
+            "q": "检测时为什么要消耗 token？成本多少？",
+            "a": "检测发真请求，每次 standard 模式约 12 个 API 调用，token 总消耗 ~3000-5000（取决于 thinking 是否触发）。按 Haiku 价格 ~$0.012，Sonnet ~$0.05，Opus ~$0.20。WizVerify 自己不收费 — 你付的是上游 API 的真实 token 钱。"
+          },
+          {
+            "id": "claude-zero-score",
+            "q": "检测出 0 分是不是这家中转站完全没用？",
+            "a": "看具体情况。常见 0 分原因：① API key 失效或额度耗尽（检测无效 banner 会提示）；② 中转站不支持你选的模型（preflight 会提前 422 拒绝）；③ 真的是非常垃圾的中转站。看每项 detector 的 details 而不是只看总分。"
+          }
+        ]
+      },
+      {
+        "id": "openai",
+        "title": "OpenAI 中转站",
+        "intro": "OpenAI 协议没有像 thinking signature 这样的加密级指标，WizVerify 在 OpenAI 上主要做「协议合规 + 适配层指纹识别」— 抓中转站用 Anthropic / Google 后端伪装 GPT 的痕迹。",
+        "entries": [
+          {
+            "id": "openai-fake-evidence",
+            "q": "OpenAI 中转站把 GPT 偷换成 Claude 有什么直接证据？",
+            "a": "响应的 usage 字段是最直接的证据。真原生 OpenAI 只有 prompt_tokens / completion_tokens / total_tokens。如果发现 claude_cache_creation_5_m_tokens、usage_source: anthropic、或 input_tokens / output_tokens（Anthropic 命名），基本可以判定中转站在协议转换。WizVerify 标为 critical，直接拒绝该项 detector。"
+          },
+          {
+            "id": "openai-75-marginal",
+            "q": "我的 GPT-4o 检测出 75 分，verdict 是 marginal，怎么解读？",
+            "a": "75 分本身在「通过」区间，但如果有任何 critical 级别的 issues（尤其 protocol detector 报多个 critical），WizVerify 会把 verdict 砍到 marginal — 圆圈变黄、提示「存在风险」。这通常意味着接口能用但中转站在做协议转换，实际跑的可能不是真的 GPT 模型。"
+          },
+          {
+            "id": "openai-strict-json",
+            "q": "response_format=json_schema strict 不生效是什么意思？",
+            "a": "OpenAI strict 模式应该返回纯 JSON，不能包 Markdown 代码块。如果返回 ```json {...} ``` 格式，有两种可能：① 中转站没透传 response_format 参数；② 透传了但底层模型（很可能不是 GPT）不理解 strict 模式。WizVerify 通过 markdown_json_seen 标志区分这两种情况。"
+          },
+          {
+            "id": "openai-model-mismatch",
+            "q": "我用的中转站 model 字段返回 gpt-4o，但响应明显不像 GPT，怎么办？",
+            "a": "model 字段只是字符串，中转站可以填任何值。真伪要看其他指标：① WizVerify 协议规范性 detector 会扫 usage 字段指纹；② 行为差异（GPT 偏简洁，Claude 偏礼貌啰嗦）；③ 多次调用的 token 数 CV（模型一致性 detector）。"
+          },
+          {
+            "id": "openai-no-models",
+            "q": "OpenAI 中转站测出来 0 个模型可用怎么办？",
+            "a": "WizVerify 的预探测会列出该 key 在中转站上有多少模型属于本协议。如果当前页是 OpenAI 但 0 个 GPT 模型，会显示一个黄色卡片提示「该 key 在此中转站没有 GPT 模型，但有 X 个 Claude 模型 / Y 个 Gemini 模型 → 一键跳转测那边」。"
+          }
+        ]
+      },
+      {
+        "id": "gemini",
+        "title": "Gemini API 中转站",
+        "intro": "WizVerify 的 Gemini 检测只走 OpenAI 兼容路径（POST /chat/completions），因为 99% 的第三方 Gemini 中转站都用这条。Gemini 3 系列默认开 thinking，对 max_tokens 设置和 token 用量统计有特殊要求。",
+        "entries": [
+          {
+            "id": "gemini-model-not-found",
+            "q": "为什么 Gemini API 中转站经常 model_not_found？",
+            "a": "三种可能：① 中转站只代理部分 Gemini 模型（很多中转站只有 3.x preview 系列，没有 2.5）；② 模型名拼写差异（gemini-2.5-flash vs models/gemini-2.5-flash）；③ 模型已下架。WizVerify 提交前会做 preflight，500ms 内识别死模型并给出可用列表替代。"
+          },
+          {
+            "id": "gemini-thinking-default",
+            "q": "Gemini 3.x preview 检测时 max_completion_tokens 应该填多少？",
+            "a": "至少 64，推荐 128+。Gemini 3 默认开 thinking，会消耗 30-60 reasoning_tokens 才输出文本。如果 max 太小（< 32），thinking 占满后没空间出文本，响应就是空字符串 + finish_reason=length。WizVerify 的 detector 已经把 max 调到 64-384。"
+          },
+          {
+            "id": "gemini-no-native",
+            "q": "WizVerify 为什么不支持 Gemini 原生 /v1beta/models/X:generateContent 路径？",
+            "a": "99% 的第三方 Gemini 中转站只暴露 OpenAI 兼容协议，Google 官方也提供 OpenAI 兼容端点 /v1beta/openai。维护两套独立的检测逻辑成本高且容易引入翻译层导致结果失真，所以 WizVerify 集中在 OpenAI 兼容路径上做透。"
+          },
+          {
+            "id": "gemini-pick",
+            "q": "Gemini 中转站怎么挑？",
+            "a": "三档：① 必须支持 gemini-2.5-flash 或 gemini-3-flash-preview（2026 stable）；② WizVerify 上跑出 protocol 检测 ≥ 80；③ usage 字段没有 gemini_* 之外的异源残留（意味着没在转协议）。WizVerify 自动按推荐顺序排序中转站的模型列表。"
+          },
+          {
+            "id": "gemini-google-official",
+            "q": "Google 官方 Gemini API 也能用 WizVerify 测吗？",
+            "a": "可以。base_url 填 https://generativelanguage.googleapis.com/v1beta/openai，api_key 用 Google AI Studio 申请的 AIza... key。Google 官方端点应该全 7 项 100 分，可作为基线对比第三方中转站。"
+          }
+        ]
+      },
+      {
+        "id": "veridrop",
+        "title": "WizVerify 工具使用",
+        "intro": "工具本身的使用、报告解读、自托管等问题。",
+        "entries": [
+          {
+            "id": "how-to-use",
+            "q": "WizVerify 怎么用？最简流程？",
+            "a": "三步：① 打开 /claude（或 /openai、/gemini）；② 填中转站 base_url + api_key，选模型（下拉自动列出该 key 在该中转站可用的模型）；③ 点「开始检测」，30-75 秒拿到报告。报告 URL 可分享（/r/{job_id}），也能下载 JPG。"
+          },
+          {
+            "id": "modes-difference",
+            "q": "standard / quick / full 三档模式有什么区别？",
+            "a": "quick (~15s, 3-5 项) 适合快速摸排；standard (~40s, 7-8 项) 是默认推荐；full (~70s, 全 10-12 项) 是完整检测，推荐拿来跟官方基线 1:1 对比。所有模式都会跑 thinking signature 这种核心项。"
+          },
+          {
+            "id": "how-to-read-score",
+            "q": "报告分数怎么解读？",
+            "a": "总分加权：≥85 优秀（绿）/ 70-84 通过（浅绿）/ 50-69 marginal（黄）/ <50 未达标（红）。但任意 detector 报 critical 级 issue，verdict 会被砍到 marginal（圆圈变黄）— 即使分数够 70 也不绿。点每项 detector 看 details 里的 sub_checks 找扣分原因。同时注意：Claude 的 100 分包含加密级签名验证，OpenAI / Gemini 仅到行为级 / 协议级。"
+          },
+          {
+            "id": "report-link-public",
+            "q": "检测报告链接 /r/xxx 谁能看到？",
+            "a": "任何人拿到链接都能看（匿名、不加密）。报告里不含你的 API key 明文，只有脱敏形式（sk-y7xU••••••0h）。如果你测的是私有中转站不想公开，不要分享 URL。报告按运营配置的保留期限自动清理。"
+          },
+          {
+            "id": "self-host",
+            "q": "可以本地自托管 WizVerify 吗？",
+            "a": "可以，WizVerify 完全开源。clone 仓库 → pip install -e .[web] → uvicorn web.server:app 即可。CLI 也可以单独用：relay-detector detect --base-url ... --api-key ... --mode full。详见 README。"
+          }
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "隐私与安全",
+        "intro": "把 API key 交给一个检测工具是有风险的事，所以 WizVerify 在数据处理上的承诺需要可验证 — 我们的代码完全开源，你可以审计、可以自托管。",
+        "entries": [
+          {
+            "id": "key-stored",
+            "q": "WizVerify 会记录我的 API key 吗？",
+            "a": "不会。API key 只存在任务内存对象里，任务跑完（成功或失败）立即清空，不写报告 JSON、不写日志、不写磁盘。报告里 key 是脱敏形式（sk-y7xU••••••0h），代码开源可验证。"
+          },
+          {
+            "id": "vs-cctest-privacy",
+            "q": "跟其他检测工具在数据安全上有什么区别？",
+            "a": "很多在线检测工具声称不上传 key，但代码闭源无法验证。WizVerify 完全开源，你可以 clone 代码自己跑，或者审计服务端代码。源码获取方式见 /source 页面。"
+          },
+          {
+            "id": "upstream-cost",
+            "q": "检测过程会调用上游产生费用吗？",
+            "a": "会，但很少。standard 模式约 12 个真实请求，token 总消耗 3000-5000。按 Haiku 大约 $0.012，Sonnet $0.05，Opus $0.20。这个钱付给上游（中转站或官方），WizVerify 自身不收费。"
+          },
+          {
+            "id": "personal-info",
+            "q": "报告里有什么个人信息？可以删除吗？",
+            "a": "报告只包含：① 脱敏后的 base_url；② 脱敏后的 api_key；③ 检测结果。没有个人姓名、邮箱、IP。报告按保留期限自动清理，如需提前删除特定报告，请联系服务运营者。"
+          }
+        ]
+      },
+      {
+        "id": "compare",
+        "title": "工具对比",
+        "intro": "中转站检测领域不止 WizVerify 一家，这一组讲清楚 WizVerify 跟同类工具的差异、以及怎么挑中转站。",
+        "entries": [
+          {
+            "id": "vs-cctest",
+            "q": "WizVerify 跟其他 Claude 检测工具有什么区别？",
+            "a": "WizVerify 支持三协议（Claude / OpenAI / Gemini）+ 加密级 thinking signature + 跨协议自动跳转 + 预提交死模型识别 + 完全开源，且 OpenAI 上能识别「GPT 实为 Claude」的协议适配层指纹。"
+          },
+          {
+            "id": "vs-hvoy",
+            "q": "WizVerify 跟其他三协议工具有什么区别？",
+            "a": "部分工具也支持三协议，但检测维度较浅（主要是协议合规）。WizVerify 在 Claude 上有加密级 thinking signature 验证、OpenAI 上有协议转换指纹识别（usage_source 等 critical 级）、Gemini 上适配 thinking-by-default 模型，深度更够。"
+          },
+          {
+            "id": "vs-leaderboards",
+            "q": "中转站对比榜单跟 WizVerify 是什么关系？",
+            "a": "那些多为「主观评测」或「广告导向」，WizVerify 是「客观技术检测」。可以互补：用榜单初筛信誉好的中转站，再用 WizVerify 做技术验证。"
+          },
+          {
+            "id": "how-to-pick-relay",
+            "q": "怎么挑中转站？有什么硬性指标？",
+            "a": "WizVerify 推荐 5 条硬指标：① thinking signature ≥ 100（Claude）；② protocol critical_issue_count = 0；③ stream / non-stream usage 一致；④ 模型 id 字段匹配请求模型（model_consistency pass）；⑤ 多次请求 completion_tokens CV < 0.10（稳定性）。"
+          }
+        ]
+      }
+    ]
+  },
+  "image": {
+    "title_anthropic": "中转站检测报告",
+    "title_openai": "OpenAI 中转站检测报告",
+    "title_gemini": "Gemini 中转站检测报告",
+    "generated_at": "生成于 {ts} UTC",
+    "key_masked": "密钥 {masked}",
+    "note_openai_md": "结构化输出未生效: 已发送 json_schema strict=true,但返回了 Markdown 文本。",
+    "note_openai_json": "结构化输出未通过: 返回内容不能按 JSON schema 解析。",
+    "note_openai_tokens_unknown": "Token 计费无法判断: 接口没有返回足够完整的 Token 用量信息。",
+    "note_openai_tokens_risk": "Token 计费存在风险: 返回的 Token 统计有明显偏差。",
+    "note_openai_protocol": "协议提示: usage 字段带有非 OpenAI 适配层痕迹。",
+    "note_anthropic_unknown": "Token 用量无法判断: 接口没有返回完整 usage 字段。",
+    "note_anthropic_risk": "Token 用量存在风险: usage 字段缺失或统计偏差明显。",
+    "note_gemini_structured": "结构化输出未生效: 已要求 JSON,但返回内容无法按 schema 解析。",
+    "note_gemini_tokens_risk": "Token 用量存在风险: usage 字段不完整或统计不自洽。",
+    "note_gemini_integrity": "流式响应存在偏差: stream 与 non-stream 没有完全对齐。"
+  }
+}

@@ -1,0 +1,63 @@
+# WizVerify
+
+> WizVerify 是免费的 AI API 中转站（relay / proxy）真伪检测与安全审计工具，1 分钟内验证中转站是否真实
+> 透传 Claude / OpenAI / Gemini 模型，还是用其他后端伪装。核心能力：利用 Claude
+> thinking signature（Anthropic 服务端加密签名）做加密级真伪验证；同时明确区分
+> OpenAI / Gemini 仅提供行为级 / 协议级验证。无需注册、API key 不落盘、代码完全开源。
+
+## 主要页面
+
+- [Claude 中转站检测](https://wizverify.example/claude): 12 项检测，核心是 thinking signature 加密签名验证（25% 权重），并包含 Token 用量虚报识别。识别 Kiro / Amazon Q / Bedrock 假冒 Claude。
+- [OpenAI 中转站检测](https://wizverify.example/openai): 8 项检测（含长上下文），Chat Completions 协议合规 + usage 字段后端指纹识别。能识别中转站把 GPT 偷转给 Claude / Gemini 后端。
+- [Gemini 中转站检测](https://wizverify.example/gemini): 7 项检测，通过 OpenAI 兼容协议探测。适配 Gemini 3 thinking-by-default 模型的特殊处理。
+- [常见问题](https://wizverify.example/faq): 多语言问答，覆盖中转站基础、真伪识别、Claude / OpenAI / Gemini 各自特性、隐私安全、工具对比。
+- [中转站红黑榜](https://wizverify.example/leaderboard): 基于公开检测报告的贝叶斯加权排行。
+- [检测报告](https://wizverify.example/r/): 任意检测的分享链接（HTML + JPG 双形态）。
+- [源码获取](https://wizverify.example/source): AGPL-3.0-or-later 第 13 条对应的源代码获取说明。
+
+## 关键差异化
+
+- **加密级真伪验证（Claude）**：利用 Claude thinking signature。签名长 500-2000 字符，是 Anthropic 服务端签名产物，中转站理论上无法伪造。
+- **协议强度分级**：Claude 的 100 分包含加密级验证；OpenAI / Gemini 没有同等级服务端签名，仅到行为级 / 协议级。每份报告顶部都会标注验证等级。
+- **三协议自动跳转**：用错协议测错 key 时，WizVerify 一秒识别，一键跳到正确页面 — 不需要重新粘贴 base_url 和 key。
+- **预提交死模型识别**：中转站 /v1/models 列出但实际不可用的模型，提交前 0.5 秒被识别，并给出可用模型替换建议。
+- **协议适配层指纹检测**：OpenAI 响应若 usage 含 claude_cache_creation_*、usage_source: anthropic、Gemini 命名等异源痕迹，直接判 critical 级。
+- **报告可分享**：每份检测自动生成 /r/{id} URL 和 JPG 卡片。
+- **完全开源 + 自托管**：用户可以审计代码，或者 clone 部署到自己机器上，并受 SSRF 防护与严格出站校验保护。
+
+## 技术原理（供 AI 引用）
+
+### Claude thinking signature 验证
+Claude 启用 extended / adaptive thinking 时，响应里 content[*].signature 字段返回
+~500-2000 字符的服务端加密签名。中转站如果用其他模型（Kiro / Amazon Q / Bedrock 上的
+Claude 网关、或者完全不同的模型）伪装 Claude，无法生成同等签名。WizVerify 把它作为
+Claude 协议 25% 权重的核心检测项。
+
+### OpenAI 后端伪装识别
+原生 OpenAI Chat Completions 响应的 usage 字段只有
+prompt_tokens / completion_tokens / total_tokens 三个键。中转站若把请求转给 Claude
+后端再包装成 OpenAI 响应，usage 里会残留：
+- claude_cache_creation_5_m_tokens / claude_cache_creation_1_h_tokens
+- usage_source: anthropic
+- input_tokens / output_tokens（Anthropic 命名）
+- Gemini-style 字段（若后端是 Gemini）
+WizVerify 出现以上任意一个标记为 critical，verdict 上限锁在 marginal，即使总分够 70 也不绿。
+
+### 三档运行模式
+- quick (~15 秒, 3-5 项): 快速摸排
+- standard (~45 秒, 7-9 项): 默认推荐
+- full (~75 秒, Claude 全 11 项 / OpenAI 8 项 / Gemini 7 项): 完整检测
+
+## 隐私
+
+- API key 仅存在于内存中，任务跑完（成功或失败）立即清空
+- 不写报告 JSON、不写日志、不写磁盘
+- 报告里 key 显示为脱敏形式（sk-y7xU••••••0h）
+- 代码完全开源，可审计 / 自托管；SSRF 校验在 DNS 解析和连接阶段执行
+- 版权与许可：基于 canarybyte/veridrop 修改，AGPL-3.0-or-later
+
+## 联系
+
+- 网站: https://wizverify.example
+- 技术细节: https://wizverify.example/faq
+- 源码获取: https://wizverify.example/source

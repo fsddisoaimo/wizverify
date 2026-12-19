@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('gemini.page_title') }}{% endblock %}
+{% block description %}{{ t('gemini.meta_description') }}{% endblock %}
+{% block og_title %}{{ t('gemini.og_title') }}{% endblock %}
+{% block og_description %}{{ t('gemini.og_description') }}{% endblock %}
+{% block canonical %}{{ site_url }}{{ site_path('/gemini') }}{% endblock %}
+{% block og_url %}{{ site_url }}{{ site_path('/gemini') }}{% endblock %}
+
+{% block head_extra %}
+{% for block in jsonld_blocks %}
+<script type="application/ld+json">{{ block|safe }}</script>
+{% endfor %}
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <h1>{{ t('gemini.h1') }}</h1>
+  <p class="hero-sub answer-capsule" style="text-align:center;max-width:760px;margin:0 auto 14px;">
+    {{ t('gemini.hero_desc')|safe }}
+  </p>
+</section>
+
+<section class="card alert-card">
+  {{ t('gemini.alert_html')|safe }}
+</section>
+
+<section class="card form-card">
+  <form id="detect-form" data-endpoint="{{ base_url('/api/detect/gemini') }}" autocomplete="off">
+    <div class="field">
+      <label for="base_url">{{ t('gemini.form.base_label') }}</label>
+      <input type="url" id="base_url" name="base_url" required
+             placeholder="{{ t('gemini.form.base_placeholder') }}" />
+      <p class="hint">{{ t('gemini.form.base_hint')|safe }}</p>
+    </div>
+
+    <div class="field">
+      <label for="api_key">{{ t('gemini.form.key_label') }}</label>
+      <input type="password" id="api_key" name="api_key" required
+             placeholder="{{ t('gemini.form.key_placeholder') }}" minlength="8" maxlength="512" />
+      <p class="hint">{{ t('gemini.form.key_hint')|safe }}</p>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="model">{{ t('gemini.form.model_label') }}</label>
+        <div class="combo">
+          <input type="text" id="model" name="model" required
+                 value="gemini-3-flash-preview" autocomplete="off"
+                 placeholder="gemini-3-flash-preview"
+                 maxlength="200" />
+          <ul class="combo-list" id="model-list" hidden>
+            {% for m in models %}
+            <li class="combo-item" data-value="{{ m.id }}">{{ m.label }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="field">
+        <label for="mode">{{ t('gemini.form.mode_label') }}</label>
+        <select id="mode" name="mode">
+          <option value="quick">{{ t('gemini.form.mode_quick') }}</option>
+          <option value="standard" selected>{{ t('gemini.form.mode_standard') }}</option>
+          <option value="full">{{ t('gemini.form.mode_full') }}</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" id="submit-btn" class="btn btn-primary">
+      {{ t('gemini.form.submit') }}
+    </button>
+    <p class="form-error" id="form-error" hidden></p>
+  </form>
+</section>
+
+<section class="features">
+  <div class="feature">
+    <h3>{{ t('gemini.features.f1_title') }}</h3>
+    <p>{{ t('gemini.features.f1_desc')|safe }}</p>
+  </div>
+  <div class="feature">
+    <h3>{{ t('gemini.features.f2_title') }}</h3>
+    <p>{{ t('gemini.features.f2_desc') }}</p>
+  </div>
+  <div class="feature">
+    <h3>{{ t('gemini.features.f3_title') }}</h3>
+    <p>{{ t('gemini.features.f3_desc')|safe }}</p>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <h2>{{ t('gemini.faq_h2') }}</h2>
+
+  <details class="faq-item" open>
+    <summary>{{ t('gemini.faq.q1') }}</summary>
+    <div class="faq-body">
+      <p>{{ t('gemini.faq.a1')|safe }}</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>{{ t('gemini.faq.q2') }}</summary>
+    <div class="faq-body">
+      <p>{{ t('gemini.faq.a2')|safe }}</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>{{ t('gemini.faq.q3') }}</summary>
+    <div class="faq-body">
+      <p>{{ t('gemini.faq.a3')|safe }}</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>{{ t('gemini.faq.q4') }}</summary>
+    <div class="faq-body">
+      <p>{{ t('gemini.faq.a4')|safe }}</p>
+    </div>
+  </details>
+
+  <p class="faq-more">{{ t('gemini.faq_more')|safe }}</p>
+</section>
+
+{% endblock %}

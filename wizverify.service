@@ -1,0 +1,43 @@
+[Unit]
+Description=WizVerify — AI API relay verification & security audit web service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wizverify
+Group=wizverify
+WorkingDirectory=/opt/wizverify
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-/opt/wizverify/.env
+ExecStart=/opt/wizverify/venv/bin/python -m uvicorn web.server:app \
+  --host 127.0.0.1 --port 8765 \
+  --workers 1 \
+  --log-level info \
+  --proxy-headers \
+  --forwarded-allow-ips=127.0.0.1 \
+  --no-server-header
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wizverify
+
+# Hardening (single worker + local report storage only)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/wizverify/web_data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

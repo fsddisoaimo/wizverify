@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ status_code }} · WizVerify{% endblock %}
+{% block description %}{{ message }}{% endblock %}
+
+{% block content %}
+<section class="card error-page" style="text-align:center;padding:48px 24px;">
+  <p class="protocol-kicker">{{ status_code }}</p>
+  <h1>{{ message }}</h1>
+  <p>
+    <a class="btn btn-primary" href="{{ url('/') }}">{{ t('common.back_home') }}</a>
+  </p>
+</section>
+{% endblock %}

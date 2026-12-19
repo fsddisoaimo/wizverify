@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ name }} {{ t('coming_soon.page_title_suffix') }} | WizVerify{% endblock %}
+{% block description %}{{ t('coming_soon.meta_description', name=name) }}{% endblock %}
+{% block og_title %}{{ t('coming_soon.og_title', name=name) }}{% endblock %}
+{% block og_description %}{{ tier }} · {{ body }}{% endblock %}
+
+{% block content %}
+<section class="coming-head">
+  <div>
+    <p class="protocol-kicker">{{ status }}</p>
+    <h1>{{ headline }}</h1>
+    <p class="muted">{{ body }}</p>
+  </div>
+  <span class="tier-badge {% if protocol == 'openai' %}tier-behavioral{% else %}tier-protocol{% endif %}">
+    {{ tier }}
+  </span>
+</section>
+
+<section class="card coming-card">
+  <p class="coming-notice">{{ notice }}</p>
+  <form class="wishlist-form" id="wishlist-form">
+    <input type="hidden" name="protocol" value="{{ protocol }}" />
+    <div class="field">
+      <label for="email">{{ t('coming_soon.email_label') }}</label>
+      <input type="email" id="email" name="email" required maxlength="254" placeholder="you@example.com" />
+      <p class="hint">{{ t('coming_soon.email_hint', name=name) }}</p>
+    </div>
+    <button class="btn btn-primary" id="wishlist-btn" type="submit">{{ t('coming_soon.notify_btn') }}</button>
+    <p class="form-error" id="wishlist-error" hidden></p>
+    <p class="form-success" id="wishlist-success" hidden>{{ t('coming_soon.success') }}</p>
+  </form>
+</section>
+
+<section class="hub-note">
+  <h2>{{ t('coming_soon.claude_title') }}</h2>
+  <p>{{ t('coming_soon.claude_desc') }}</p>
+  <a class="btn btn-ghost" href="{{ url('/claude') }}">{{ t('coming_soon.claude_cta') }}</a>
+</section>
+
+<script>
+(function () {
+  const I18N = {{ {'submit_failed': t('coming_soon.submit_failed')}|tojson }};
+  const form = document.getElementById('wishlist-form');
+  const btn = document.getElementById('wishlist-btn');
+  const err = document.getElementById('wishlist-error');
+  const ok = document.getElementById('wishlist-success');
+  if (!form) return;
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    err.hidden = true;
+    ok.hidden = true;
+    btn.disabled = true;
+    const fd = new FormData(form);
+    try {
+      const r = await fetch({{ base_url('/api/wishlist')|tojson }}, {method: 'POST', body: fd});
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({detail: I18N.submit_failed}));
+        throw new Error(j.detail || I18N.submit_failed);
+      }
+      form.reset();
+      ok.hidden = false;
+    } catch (e) {
+      err.textContent = e.message || I18N.submit_failed;
+      err.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

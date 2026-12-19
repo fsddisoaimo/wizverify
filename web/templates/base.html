@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="{{ html_lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}{{ t('meta.title_default') }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ t('meta.description_default') }}{% endblock %}" />
+  <meta name="keywords" content="{{ t('meta.keywords') }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="WizVerify" />
+  <meta property="og:title" content="{% block og_title %}{{ t('meta.og_title_default') }}{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}{{ t('meta.og_description_default') }}{% endblock %}" />
+  <meta property="og:url" content="{% block og_url %}{{ site_url }}{{ site_path('/') }}{% endblock %}" />
+  <meta property="og:locale" content="{{ og_locale }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  {% block og_image %}
+  <meta property="og:image" content="{{ site_url }}/static/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:alt" content="WizVerify · AI API Relay Verification & Security Audit" />
+  <meta name="twitter:image" content="{{ site_url }}/static/og-image.png" />
+  {% endblock %}
+  <link rel="canonical" href="{% block canonical %}{{ site_url }}{{ site_path('/') }}{% endblock %}" />
+  <link rel="stylesheet" href="{{ base_url('/static/style.css') }}?v=20260505-6" />
+  <link rel="icon" href="{{ base_url('/static/favicon.svg') }}" type="image/svg+xml" />
+  <meta name="theme-color" content="#0f766e" />
+  {% block head_extra %}{% endblock %}
+  {% if ga_id %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', {{ ga_id|tojson }});
+  </script>
+  {% endif %}
+  <script>
+    window.WV_I18N = {{ js_i18n|tojson }};
+    window.WV_LANG = {{ lang|tojson }};
+    window.WV_LANG_PREFIX = {{ lang_prefix|tojson }};
+    window.WV_BASE_PATH = {{ base_path|tojson }};
+  </script>
+</head>
+<body data-lang="{{ lang }}" data-lang-prefix="{{ lang_prefix }}">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="{{ url('/') }}" aria-label="WizVerify">
+        <svg class="brand-mark" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wvLogoGrad" x1="3" y1="3" x2="29" y2="29" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#14b8a6"/>
+              <stop offset="1" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+          <path d="M16 2.5 27.5 7v9.1c0 6.2-4.6 10.7-11.5 13.4C9.1 26.8 4.5 22.3 4.5 16.1V7L16 2.5Z" fill="url(#wvLogoGrad)" opacity=".14"/>
+          <path d="M16 2.5 27.5 7v9.1c0 6.2-4.6 10.7-11.5 13.4C9.1 26.8 4.5 22.3 4.5 16.1V7L16 2.5Z" stroke="url(#wvLogoGrad)" stroke-width="1.8"/>
+          <path d="M9 10.5 12.2 21l3.8-7.4L19.8 21 23 10.5" stroke="url(#wvLogoGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19.8 6.6l1.7 1.7 2.7-3.1" stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-wordmark">WizVerify</span>
+      </a>
+      <div class="header-tools">
+        <nav class="lang-switch" aria-label="{{ t('lang.switcher_aria') }}">
+          {% for link in switch_links %}
+          <a href="{{ link.url }}"
+             class="lang-link{% if link.current %} lang-active{% endif %}"
+             hreflang="{{ link.code }}"
+             {% if link.current %}aria-current="true"{% endif %}>{{ link.label }}</a>
+          {% if not loop.last %}<span class="lang-sep" aria-hidden="true">|</span>{% endif %}
+          {% endfor %}
+        </nav>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-label="{{ t('nav.menu_open') }}"
+          aria-expanded="false"
+          aria-controls="site-nav">
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+        </button>
+      </div>
+      <nav class="site-nav" id="site-nav">
+        <a href="{{ url('/') }}">{{ t('nav.home') }}</a>
+        <a href="{{ url('/claude') }}">Claude</a>
+        <a href="{{ url('/openai') }}">OpenAI</a>
+        <a href="{{ url('/gemini') }}">Gemini</a>
+        <a href="{{ url('/leaderboard') }}">{{ t('nav.leaderboard') }}</a>
+        <a href="{{ url('/faq') }}">{{ t('nav.faq') }}</a>
+        {% set source_href = repo_url if repo_url else url('/source') %}
+        <a class="nav-github" href="{{ source_href }}"
+          {% if repo_url %}target="_blank" rel="noopener noreferrer"{% endif %}
+          aria-label="{{ t('nav.github_aria') }}"
+          title="{{ t('nav.github_title') }}">
+          <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col footer-col-tagline">
+        <p class="footer-tagline">
+          <strong>{{ t('brand.tagline') }}</strong>
+        </p>
+        <p class="footer-desc">{{ t('brand.desc') }}</p>
+      </div>
+      <div class="footer-col">
+        <h4>{{ t('footer.project') }}</h4>
+        <ul>
+          {% set source_href = repo_url if repo_url else url('/source') %}
+          {% set license_href = (repo_url ~ '/blob/main/LICENSE') if repo_url else url('/source') %}
+          <li><a href="{{ source_href }}"{% if repo_url %} target="_blank" rel="noopener"{% endif %}>{{ t('footer.github') }}</a></li>
+          <li><a href="{{ license_href }}"{% if repo_url %} target="_blank" rel="noopener"{% endif %}>{{ t('footer.license') }}</a></li>
+          <li><a href="{{ (repo_url ~ '/blob/main/SECURITY.md') if repo_url else url('/source') }}"{% if repo_url %} target="_blank" rel="noopener"{% endif %}>{{ t('footer.security') }}</a></li>
+          <li><a href="{{ (repo_url ~ '/blob/main/CONTRIBUTING.md') if repo_url else url('/source') }}"{% if repo_url %} target="_blank" rel="noopener"{% endif %}>{{ t('footer.contributing') }}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{{ t('footer.tools') }}</h4>
+        <ul>
+          <li><a href="{{ url('/claude') }}">{{ t('footer.claude') }}</a></li>
+          <li><a href="{{ url('/openai') }}">{{ t('footer.openai') }}</a></li>
+          <li><a href="{{ url('/gemini') }}">{{ t('footer.gemini') }}</a></li>
+          <li><a href="{{ url('/leaderboard') }}">{{ t('footer.leaderboard') }}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{{ t('footer.resources') }}</h4>
+        <ul>
+          <li><a href="{{ url('/faq') }}">{{ t('footer.faq') }}</a></li>
+          <li><a href="{{ url('/leaderboard') }}">{{ t('footer.history') }}</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-copyright muted small">
+      {{ t('footer.copyright') }}
+      <a class="footer-upstream" href="{{ upstream_repo_url }}" target="_blank" rel="noopener noreferrer">{{ t('footer.upstream') }}</a>
+    </p>
+  </footer>
+  <script src="{{ base_url('/static/app.js') }}?v=20261219-1" defer></script>
+</body>
+</html>

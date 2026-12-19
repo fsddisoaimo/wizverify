@@ -1,0 +1,55 @@
+# Example Caddyfile snippet for WizVerify.
+#
+# Default example: serve WizVerify under https://wizverify.example/benchmark
+# and set WIZVERIFY_SITE_URL=https://wizverify.example/benchmark in .env.
+#
+# Caddy strips the /benchmark prefix before proxying to the loopback app.
+# The app also accepts prefixed requests directly (useful for local tests).
+# Keep the proxy target on loopback; TLS/HTTP->HTTPS is handled by Caddy.
+
+wizverify.example {
+    encode zstd gzip
+
+    # Keep the public subpath canonical with a trailing slash.
+    redir /benchmark /benchmark/ 308
+
+    handle_path /benchmark/* {
+        reverse_proxy 127.0.0.1:8765 {
+            # Preserve the real client IP chain for per-IP rate limiting.
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # Optional: expose crawler files at the domain root as well. Remove these
+    # if another site on this domain owns /robots.txt or /sitemap.xml.
+    handle /robots.txt {
+        reverse_proxy 127.0.0.1:8765
+    }
+    handle /sitemap.xml {
+        reverse_proxy 127.0.0.1:8765
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
+
+    # Optional: only allow the app port to be reached through Caddy anyway
+    # (the app is bound to 127.0.0.1 and should never be exposed publicly).
+}
+
+# Root deployment variant (WIZVERIFY_SITE_URL=https://wizverify.example):
+# remove `redir` and `handle_path /benchmark/*` above, then proxy the whole
+# site instead:
+#
+#     handle {
+#         reverse_proxy 127.0.0.1:8765 {
+#             header_up X-Forwarded-For {remote_host}
+#             header_up X-Forwarded-Proto {scheme}
+#         }
+#     }
+#
+# With a root deployment the separate /robots.txt and /sitemap.xml handlers
+# are unnecessary because the app serves those paths directly.

@@ -1,0 +1,46 @@
+services:
+  wizverify:
+    build: .
+    image: wizverify:latest
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      WIZVERIFY_SITE_URL: ${WIZVERIFY_SITE_URL:-https://wizverify.example}
+      WIZVERIFY_REPO_URL: ${WIZVERIFY_REPO_URL:-}
+      WIZVERIFY_GA_ID: ${WIZVERIFY_GA_ID:-}
+      WIZVERIFY_JOBS_DIR: /opt/wizverify/web_data/jobs
+      WIZVERIFY_WISHLIST_PATH: /opt/wizverify/web_data/wishlist.txt
+      WIZVERIFY_MAX_INFLIGHT: "1"
+      WIZVERIFY_MAX_QUEUE: "4"
+      WIZVERIFY_MAX_JOB_SECONDS: "300"
+      WIZVERIFY_QUEUE_TIMEOUT_S: "600"
+      WIZVERIFY_MAX_REPORT_BYTES: "2000000"
+      WIZVERIFY_MAX_BODY_BYTES: "65536"
+      WIZVERIFY_REPORT_RETENTION_DAYS: "30"
+      WIZVERIFY_CLEANUP_INTERVAL_S: "3600"
+      WIZVERIFY_DETECT_RATE_LIMIT: "3"
+      WIZVERIFY_DETECT_RATE_WINDOW_S: "600"
+      WIZVERIFY_PROBE_RATE_LIMIT: "15"
+      WIZVERIFY_PROBE_RATE_WINDOW_S: "60"
+    volumes:
+      - wizverify_data:/opt/wizverify/web_data
+    # Host loopback only — public traffic must go through the existing Caddy.
+    ports:
+      - "127.0.0.1:8765:8765"
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  wizverify_data:

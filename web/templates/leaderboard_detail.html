@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% set domain = relay.domain %}
+{% set median = relay.overall_median %}
+{% set count = relay.total_count %}
+{% set ranked = relay.is_ranked %}
+{% set median_str = "%.0f"|format(median) %}
+
+{% block title %}{{ t('leaderboard.detail.page_title', domain=domain, count=count, median=median_str, verdict=verdict_label) }}{% endblock %}
+{% block description %}{{ t('leaderboard.detail.meta_description', domain=domain, count=count, median=median_str, verdict=verdict_label, protocols=relay.protocols_label) }}{% endblock %}
+{% block og_title %}{{ t('leaderboard.detail.og_title', domain=domain, median=median_str) }}{% endblock %}
+{% block og_description %}{{ t('leaderboard.detail.og_description', count=count) }}{% endblock %}
+
+{% block canonical %}{{ site_url }}{{ site_path('/leaderboard/' ~ domain) }}{% endblock %}
+{% block og_url %}{{ site_url }}{{ site_path('/leaderboard/' ~ domain) }}{% endblock %}
+
+{% block head_extra %}
+{% for block in jsonld_blocks %}
+<script type="application/ld+json">{{ block|safe }}</script>
+{% endfor %}
+{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="{{ t('result.breadcrumb_aria') }}">
+  <a href="{{ url('/') }}">{{ t('leaderboard.detail.breadcrumb_home') }}</a>
+  <span class="breadcrumb-sep">›</span>
+  <a href="{{ url('/leaderboard') }}">{{ t('leaderboard.detail.breadcrumb_leaderboard') }}</a>
+  <span class="breadcrumb-sep">›</span>
+  <span class="breadcrumb-current">{{ domain }}</span>
+</nav>
+
+<section class="hub-hero">
+  <h1>{{ t('leaderboard.detail.h1', domain=domain) }}</h1>
+  <p class="answer-capsule">
+    {{ t('leaderboard.detail.capsule', domain=domain, count=count, median=median_str, verdict=verdict_label, protocols=relay.protocols_label)|safe }}
+    {% if not ranked %}
+      <span class="lb-badge-info">{{ t('leaderboard.detail.sample_badge')|safe }}</span>
+    {% endif %}
+    {% if relay.last_checked %}
+      {{ t('leaderboard.detail.last_checked', date=relay.last_checked.strftime('%Y-%m-%d')) }}
+    {% endif %}
+  </p>
+</section>
+
+<section class="lb-detail-summary">
+  <div class="lb-detail-score lb-score-{{ relay.verdict_class }}">
+    <span class="lb-detail-score-num">{{ median_str }}</span>
+    <span class="lb-detail-score-label">{{ t('leaderboard.detail.median_label') }}</span>
+  </div>
+  <div class="lb-detail-protocols">
+    <h2>{{ t('leaderboard.detail.protocols_h2') }}</h2>
+    <div class="lb-protocols">
+      {% for proto, ps in relay.by_protocol.items() %}
+        {% set chip_verdict = verdict_labels.get(ps.last_verdict, ps.last_verdict) %}
+        {% set badge_class = 'ok' if ps.last_score >= 85 else ('good' if ps.last_score >= 70 else ('warn' if ps.last_score >= 50 else 'fail')) %}
+        <a class="lb-proto-chip lb-proto-{{ badge_class }}" href="{{ url('/r/' ~ ps.last_job_id) }}" title="{{ t('leaderboard.detail.chip_title', proto=protocol_labels.get(proto, proto)) }}">
+          <span class="lb-proto-name">{{ protocol_labels.get(proto, proto) }}</span>
+          <span class="lb-proto-score">{{ "%.0f"|format(ps.last_score) }}</span>
+          <span class="lb-proto-verdict">{{ chip_verdict }}</span>
+          <span class="lb-proto-count">×{{ ps.count }}</span>
+        </a>
+      {% endfor %}
+    </div>
+    <p class="lb-detail-hint">{{ t('leaderboard.detail.protocols_hint') }}</p>
+  </div>
+</section>
+
+{% if failed_summary %}
+<section class="lb-detail-issues">
+  <h2>{{ t('leaderboard.detail.issues_h2', domain=domain) }}</h2>
+  <p class="lb-detail-hint">{{ t('leaderboard.detail.issues_hint', domain=domain) }}</p>
+  <ul class="lb-issues-list">
+    {% for name, cnt in failed_summary %}
+      <li>
+        <code>{{ name }}</code>
+        <span class="lb-issues-count">{{ t('leaderboard.detail.issue_fail_count', count=cnt) }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="lb-detail-history">
+  <h2>{{ t('leaderboard.detail.history_h2', domain=domain, count=count) }}</h2>
+  <p class="lb-detail-hint">{{ t('leaderboard.detail.history_hint') }}</p>
+  <div class="lb-history-table-wrap">
+    <table class="lb-history-table">
+      <thead>
+        <tr>
+          <th>{{ t('leaderboard.detail.th_date') }}</th>
+          <th>{{ t('leaderboard.detail.th_protocol') }}</th>
+          <th>{{ t('leaderboard.detail.th_model') }}</th>
+          <th class="num">{{ t('leaderboard.detail.th_score') }}</th>
+          <th>{{ t('leaderboard.detail.th_verdict') }}</th>
+          <th class="num">{{ t('leaderboard.detail.th_failed') }}</th>
+          <th>{{ t('leaderboard.detail.th_report') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for j in history %}
+        <tr>
+          <td>{{ j.date_str }}</td>
+          <td>{{ protocol_labels.get(j.protocol, j.protocol) }}</td>
+          <td><code>{{ j.model }}</code></td>
+          <td class="num">
+            <span class="lb-history-score lb-history-score-{{ j.badge_class }}">
+              {{ "%.0f"|format(j.score) }}
+            </span>
+          </td>
+          <td>{{ verdict_labels.get(j.verdict, j.verdict) }}</td>
+          <td class="num">{{ j.failed_count }}</td>
+          <td><a href="{{ url('/r/' ~ j.job_id) }}">{{ t('leaderboard.detail.view_link') }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="hub-note">
+  <h2>{{ t('leaderboard.detail.cta_h2', domain=domain) }}</h2>
+  <p>{{ t('leaderboard.detail.cta_body')|safe }}</p>
+</section>
+
+<section class="hub-note">
+  <h2>{{ t('leaderboard.detail.data_h2') }}</h2>
+  <p>{{ t('leaderboard.detail.data_body', domain=domain, count=count)|safe }}</p>
+</section>
+{% endblock %}
